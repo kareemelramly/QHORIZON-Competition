@@ -1,0 +1,16 @@
+Version: 2
+Changed in Step 0: solo Q&A checklist of derivations, not recognition
+
+### Goal
+Slides and a spoken script that fit 5 minutes (presenting within time was rewarded in QHack judging).
+### Scope and deliverables
+- 6 to 7 slides: why this dataset; how the quantum model works in plain terms (circuit figure); fair-comparison setup; key numbers for both models; the "why" slide (ablation / concentration); honest conclusion; credits.
+- Script ≈ 650 words with per-slide timing and speaker per slide.
+- 12 likely judge questions with short accurate answers (fairness, leakage, encoding choice, dataset choice, why quantum lost/won, more qubits, AI use). Must include: "Is computing the kernel from statevectors cheating?" (Section 6: it is the exact infinite-shot value of the same ≤10-qubit circuit; shots tested in E4); "Why not use the starter material's Qiskit code or HHL/QBoost?" (Section 10.1, 10.5).
+- Derivation checklist the presenter can do from scratch without notes: why a fidelity kernel is PSD (Σcᵢ*cⱼ⟨φᵢ|φⱼ⟩ = ‖Σcⱼφⱼ‖² ≥ 0); the angle-encoding product kernel in closed form (cos² of the angle difference, with the convention used) and why it is classically cheap; compute-uncompute (n qubits) vs swap test (2n+1); what kernel concentration looks like in a Gram matrix; why the comparison is fair.
+- Question drill: each member answers at least 3 of the 12 aloud; record who covers which.
+### Acceptance criteria
+- Script ≤ 4:45 at ~140 words per minute.
+### Review questions
+1. Did the timed rehearsal fit?
+2. Which judge questions could your team not answer?
