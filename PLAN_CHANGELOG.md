@@ -41,3 +41,5 @@
 | 2026-11-27 04:44 | 3 (Gate A) | Gate A review | EXPERIMENT_PLAN.md | E2 reference arms, amplitude → test, E3 factorial and n ≥ 4 for heis, E4 framing and budgets, gamma positive, cut order |
 | 2026-11-27 04:44 | 3 (Gate A) | Gate A review | PROJECT_BRIEF.md §8 | cut list reordered; VQC shrink-only |
 | 2026-11-27 04:44 | 3 (Gate A) | Gate A review | steps/step_04 v2→v3, step_07 v4→v5, step_08 v4→v5, step_09 v4→v5, step_10 v4→v5 | as in DECISIONS |
+| 2026-11-27 04:54 | 4 | DECISIONS 2026-11-27 04:54 row 2 | EXPERIMENT_PLAN.md §0 | RBF γ grid {0.03 … 3} → {0.003 … 0.3}; + edge rule for all models |
+| 2026-11-27 05:14 | 4 | DECISIONS 2026-11-27 05:14 rows 1, 4 | EXPERIMENT_PLAN.md §0 | edge rule: all parameters, one shift cap, logged; threshold metrics labelled / matched FPR |

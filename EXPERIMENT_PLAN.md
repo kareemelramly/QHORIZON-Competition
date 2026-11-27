@@ -24,11 +24,11 @@ Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisio
 **Hyperparameter search**
 - Equal budget of **25 configurations per model**, inner-CV ROC-AUC, inside outer-training rows only.
 - Grids are widened beyond the edges hit on the dev set.
-- **Every model's selected-value distribution is reported.** A model that selects a grid edge in more than half its folds is flagged in the results.
+- **Every model's selected-value distribution is reported.** **Edge rule (Step 4, applies to every model alike):** if a model selects a grid edge in more than half its outer folds, its grid shifts one decade-step past that edge (still 25 configurations) and that model is rerun; the shift is logged. First applied to RBF in Step 4. The trigger looks only at inner-CV selections, never at outer AUC. Full rule (2026-11-27 05:14): every tuned parameter of every model, at most one shift per parameter, edge hits logged per fold.
 
 | Model | Grid (25) |
 |---|---|
-| RBF SVM | γ ∈ {0.03, 0.1, 0.3, 1, 3} × C ∈ {0.1, 1, 10, 100, 1000} |
+| RBF SVM | γ ∈ {0.003, 0.01, 0.03, 0.1, 0.3} × C ∈ {0.1, 1, 10, 100, 1000} (Step 4 impact check: the old grid {0.03 … 3} hit its bottom edge in 15/15 folds) |
 | LogReg (reference) | C: 25 log-spaced in [10⁻³, 10³] |
 | KNN (reference) | k ∈ {1, 3, …, 49} |
 | heis-proj, heis-fid | t ∈ {0.2, 0.5, 1, 2, 4} × C |
@@ -39,7 +39,7 @@ Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisio
 | VQC (reference) | fixed settings: L = 2, Adam lr 0.01, 5 epochs, batch 32, shuffled; trained on a random stratified 800-row subsample of each outer-train; 71 parameters (60 rotation + 10 readout weights + 1 bias); readout Σwᵢ⟨Zᵢ⟩ + b |
 
 **Metrics, per fold:**
-- **Quality:** ROC-AUC (primary); accuracy; balanced accuracy; F1; sensitivity; specificity; partial AUC over FPR 0 to 0.1 (McClish-standardised).
+- **Quality:** ROC-AUC (primary); partial AUC over FPR 0 to 0.1 (McClish-standardised); accuracy, balanced accuracy, F1, sensitivity and specificity at each model's default threshold, labelled 'default threshold' (they compare thresholds as much as models); model comparisons at a threshold use matched FPR.
 - **Low false-positive point:** TPR at FPR 0.05 and 0.10, read from scores pooled over the 5 folds of each seed.
 - **Cost:** training time; parameter count (SVM: support vectors; VQC: 71); circuit cost (qubits, depth, gates, two-qubit gates, from qml.specs).
 - **Positive class: gamma = 1 everywhere** (UCI convention; Gate A). Labels are recoded once at load time (PMLB has hadron = 1). Sensitivity is the gamma acceptance rate, specificity the hadron rejection rate, FPR the fraction of hadrons accepted as gammas, and F1 is for the gamma class. A unit test checks that AUC with gamma positive equals AUC computed from the original labels with negated scores. Earlier numbers in this repo (Steps 1 and 2) are ROC-AUC, which the recoding does not change.

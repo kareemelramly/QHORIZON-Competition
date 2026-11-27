@@ -178,3 +178,33 @@ No RERUN NEEDED. The extra 20 min in Step 5 is paid by the schedule lead (Step 3
 
 Impact Check (round 1): EXPERIMENT_PLAN.md, brief §8, steps 04, 07, 08, 09, 10 (PLAN_CHANGELOG 2026-11-27 04:44). No RERUN NEEDED.
 **Step verdict:** PASS, Gate A (2026-11-27 04:44). The three conditions (VQC not cut, one-factor fixes for E2c and E3, one positive class) are met. EXPERIMENT_PLAN.md is frozen; changes only through the Impact Check.
+
+## Step 4: Harness + classical baselines
+### Pre-step notes
+(none)
+Built (2026-11-27 04:54): qhorizon data/preprocess/evaluate/stats/classical; tests/test_harness.py (9 tests + 3 from Step 0: 12 passed); scripts/step04_classical.py; E1 classical rows in results/e1_folds.csv and e1_scores.csv.
+Classical results (experiment sample, 15 folds, ROC-AUC mean ± sd): RBF 0.9079 ± 0.0203; LogReg 0.8749 ± 0.0266; KNN 0.8676 ± 0.0260.
+Verification vs Step 1/2: every model is about 0.03 higher than on the dev rows; explained by sample variation (other pool samples 0.899 to 0.911; dev 0.878 low).
+Impact Check (Step 4):
+| # | Affected file / step | Section | Old text (short) | New text | Triggering decision | Time impact |
+|---|---|---|---|---|---|---|
+| 1 | EXPERIMENT_PLAN.md | §0 grids | RBF γ {0.03 … 3} | {0.003 … 0.3} + edge rule for all models | RBF edge hit 15/15 | +0.5 min per edge rerun |
+No RERUN NEEDED for passed steps.
+### Round 1 (2026-11-27 04:54)
+**Reviewer said (verbatim), 05:04:**
+> [outside review attached with no other text; verbatim in reviews/step_04_outside_review.md]
+| # | Tag | Comment (short) | Agent decision | Reason / evidence |
+|---|-----|-----------------|----------------|-------------------|
+| 1 | outside [factual] | Shuffled test uses defaults; tolerance ±0.1 too loose | ACCEPTED WITH CHANGES | It already used nested tuning (classical.logreg is a GridSearchCV). Tolerance tightened to ±0.03 and switched to tuned RBF over 15 folds: AUC 0.479, balanced accuracy 0.490 |
+| 2 | outside [factual] | TR-D1 requires refit inside every inner fold | DECLINED | TR-D1 text: 'refit inside every training fold … no fit ever sees test indices', which outer refit meets. Check: inner refit on RBF moved AUC by −0.0013 (same hyperparameters in 11/15 folds); doing it for quantum models would break TR-P1's 60-min MUST. Disclosed; identical for every model |
+| 3 | outside | One perturbation test for all leakage paths | ACCEPTED | tests/test_harness.py::test_test_rows_cannot_influence_fit (random test features, permuted test labels: identical selection and fitted outputs). Quantum, E3 selection and E4 training reuse it in Steps 5 and 9 to 10 |
+| 4 | outside | Imputer is a no-op; say so | ACCEPTED | README note |
+| 5 | outside | Threshold metrics compare thresholds | ACCEPTED | Labelled 'default threshold'; comparisons at matched FPR |
+| 6 | outside | Edge rule: cap shifts, all parameters, timestamp before quantum runs | ACCEPTED | DECISIONS 2026-11-27 05:14; edge_hits column; classical: RBF C = 1000 in 2/15, KNN k = 49 in 2/15 (below the trigger) |
+| 7 | outside | 'Can only help' is not strictly true | ACCEPTED | Wording replaced: the trigger uses inner selection only |
+| 8 | outside [factual] | Dev sample about 5 spreads below; check pipeline, source, randomness | ACCEPTED WITH CHANGES | Same pipeline and the same PMLB file (the experiment does not use a different UCI copy); class rate 0.648 vs 0.653; KS p ≥ 0.20 for all 10 features; with 12 pool samples the spread is 0.0098, so dev is z = −2.9, not about 5. Unusual but no systematic cause; reported as an unlucky draw |
+| 9 | outside | Score absolute predictions as written; note the shift in a separate file | ACCEPTED WITH CHANGES | Scored as written; the note is appended to PREDICTIONS.md's notes section, which kit §5.5 allows, rather than a new file, so all predictions history stays in one place |
+
+Delta: 14 tests pass (98 s). Classical rows rerun with edge logging; numbers unchanged (RBF 0.9079, LogReg 0.8749, KNN 0.8676).
+Impact Check (round 1): EXPERIMENT_PLAN.md §0 (edge rule, threshold metrics). No RERUN NEEDED.
+**Step verdict:** PASS (2026-11-27 05:14). Harness, tests and classical baselines meet the step's criteria; every review point is decided with evidence.

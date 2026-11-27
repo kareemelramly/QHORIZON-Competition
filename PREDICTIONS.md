@@ -174,3 +174,10 @@ Trigger: reviewer instruction (one classical model plus one 10-qubit quantum mod
   - **The other seen numbers are sound.** All other dev-set and Phase B numbers come from random stratified draws and shuffled stratified folds (checked).
   - **H3:** heis-proj is evaluated at n ∈ {4, 6, 8, 10}; a 2-qubit ring is degenerate (only x₀ + x₁ enters, verified). H3's ZZ and RBF predictions keep n = 2.
   - **E2f:** re-measures the default-scale result under the quantile pipeline; H2(b) is judged on that number.
+- 2026-11-27 04:54 (Step 4):
+  - **Absolute AUCs do not transfer between samples.** On the experiment sample the classical models score higher than on the development set (RBF 0.908 vs 0.878 on dev with the same pipeline). Three other random pool samples give RBF 0.899, 0.911 and 0.903, so the dev sample is the harder one (about 2.5 SE low) and the experiment sample is typical.
+  - **What this changes:** absolute AUC values listed above as "seen" do not transfer between samples. Predictions are judged only on paired differences within the experiment sample, which is how they were written.
+- 2026-11-27 05:14 (Step 4 review):
+  - **How predictions are scored:** every prediction is scored as written.
+  - **Absolute-level predictions are hard to score.** The outside reviewer's VQC range (0.81 to 0.84) was set against development-level numbers (LogReg 0.831 there, 0.875 here). Its relative part ("closer to LogReg than to RBF") is the informative test.
+  - **Dev-sample check:** the gap is an unlucky draw (z = −2.9 against 12 pool samples, no feature or class-ratio difference). It is not a systematic difference.

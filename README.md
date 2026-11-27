@@ -14,6 +14,9 @@ python -m pytest -q
 python scripts/compat_check.py     # Step 0 compatibility check; writes results/compat_check_<host>.json
 ```
 
+## Preprocessing note
+The pipeline is median impute → quantile transform → rescale to [0, π], fitted on training rows only. MAGIC has no missing values, so the median imputer never changes anything; it is kept so the pipeline is safe for other data.
+
 ## Repo map
 - `PROJECT_BRIEF.md`: competition rules, authority, protocols, schedule, cut list, toolchain.
 - `steps/`: one file per build step; `DECISIONS.md`, `REVIEWER_NOTES.md`, `PLAN_CHANGELOG.md`: state logs.
