@@ -6,7 +6,7 @@ Frozen at Step 11. Every number below is rendered from `results/findings_numbers
 
 ## 1. Answer in brief (where quantum helps, where it struggles, why)
 
-On MAGIC, no quantum model beat a tuned classical RBF kernel. The headline quantum kernel (Heisenberg encoding, projected kernel) is equivalent to RBF within ±0.02 AUC (heis-proj minus RBF {{e1.d.heisproj_vs_rbf|full:+.4f}}). Why: at the scales that tuning selects, each quantum kernel behaves as a classical Gaussian kernel. Two classical controls with no circuit reproduce them (Fisher-metric RBF vs the ZZ fidelity kernel {{ctl.d.fisher_vs_zzfid:+.4f}}; RBF on a fixed linear projection vs the Heisenberg projected kernel {{ctl.d.heislin_vs_heisproj_t005:+.4f}}). Once the scale was tuned, no change of entanglement, encoding or kernel type moved AUC by more than 0.01 (point estimates). Quantum kernels struggle in two places: at default scale (ZZ at s = 1 minus tuned ZZ: {{e2.d.zz-fid-s1_vs_zzfid:+.3f}}) and under shot noise (about 0.03 AUC at 1000 shots). The one design gain is cost: the projected kernel needs about {{e4.circuits.ratio_train:.0f}} times fewer circuits than a compute-uncompute fidelity kernel.
+On MAGIC, no quantum model beat a tuned classical RBF kernel. The headline quantum kernel (Heisenberg encoding, projected kernel) is equivalent to RBF within ±0.02 AUC (heis-proj minus RBF {{e1.d.heisproj_vs_rbf|full:+.4f}}). Why: at the scales that tuning selects, the quantum kernels are matched in AUC by classical Gaussian kernels whose metric is read once from the circuit. zz-fid is reproduced by an RBF with its quantum Fisher metric ({{ctl.d.fisher_vs_zzfid:+.4f}}); heis-proj is reproduced in its best regime (t ≤ 0.05) by an RBF on a fixed linear projection ({{ctl.d.heislin_vs_heisproj_t005:+.4f}} at t = 0.05). At the headline t = 0.1 the classical control does slightly better ({{ctl.d.heislin_vs_heisproj_t01|full:+.4f}}). Once the scale was tuned, no change of entanglement, encoding or kernel type moved AUC by more than 0.01 (point estimates). Removing the entangling gates never hurt: the unentangled ZZ map was slightly ahead on both fold sets ({{e2.d.z-only_vs_zzfid:+.3f}}, CI includes 0; Wilcoxon p = 0.015, nominal; +0.007 on the 5-fold re-partition), not claimed as significant. Quantum kernels struggle in two places: at default scale (ZZ at s = 1 minus tuned ZZ: {{e2.d.zz-fid-s1_vs_zzfid:+.3f}}) and under shot noise (about 0.03 AUC at 1000 shots). The one design gain is cost, and only among quantum kernels: the projected kernel needs about {{e4.circuits.ratio_train:.0f}} times fewer training circuits than compute-uncompute fidelity estimation; exact RBF needs no shots and beats both noisy kernels.
 
 ## 2. Findings by hypothesis
 
@@ -84,13 +84,15 @@ On MAGIC, no quantum model beat a tuned classical RBF kernel. The headline quant
 - **Result:** spectral clustering ARI against the class label: RBF {{e6.ari.rbf:.4f}}, heis-proj {{e6.ari.heis-proj:.4f}}, zz-fid tuned {{e6.ari.zz-fid:.4f}}, zz-fid s = 1 {{e6.ari.zz-fid_s1:.4f}}, k-means {{e6.ari.k-means:.4f}}.
 - **Verdict:** uninformative. RBF ARI is below the pre-registered 0.1 condition. Reported under limitations: unsupervised spectral clustering separated no class with any kernel, so H6 says nothing on MAGIC.
 
-## 3. Stability: one extra unseen outer seed (2029, 5 folds)
-Same rows, new partitions, final grids. Flip criteria fixed before the run (PREDICTIONS.md Revision 8): sign reversal of a 15-fold Δ whose CI excluded 0; |Δ| > 0.025 for a "within ±0.01 or ±0.02" claim; a shot loss ≥ 0.02 shrinking below 0.005. Flips: {{N_FLIPS}} of {{N_CHECKS}}.
+## 3. Stability: a re-partition with one extra outer seed (2029, 5 folds)
+Same 1000 rows, new partitions, final grids. This is a re-partition, not a replication: it reuses the rows of the main run, so agreement is expected and correlated with it. Flip criteria fixed before the run (PREDICTIONS.md Revision 8): sign reversal of a 15-fold Δ whose CI excluded 0; |Δ| > 0.025 for a "within ±0.01 or ±0.02" claim; a shot loss ≥ 0.02 shrinking below 0.005. Flips: {{N_FLIPS}} of {{N_CHECKS}}.
 
 {{STABILITY_TABLE}}
 
 ## 4. Prediction scoreboard
-Every pre-registered prediction, scored as written. Rule: predictions that name a CI are scored on the CI; "within X" predictions on the point estimate. Evidence is in the PREDICTIONS.md outcome tables (Steps 7 to 11) and the keys above. Tally: {{TALLY}}.
+Every pre-registered prediction, scored as written. Rule (strict, adopted at Gate C on review; the lenient rule had not been pre-registered): a "within ±X" prediction is Confirmed if the 90% CI lies inside ±X, Inconclusive if only the point estimate does, Refuted if the point estimate is outside. Nine predictions were Confirmed under the earlier point-estimate rule and are Inconclusive under this one (marked "lenient: Confirmed"); the lenient tally was Confirmed 45, Refuted 21, Inconclusive 4, Uninformative 4.
+
+**Blind vs already-seen** (classification written in PREDICTIONS.md before E1, "Blind or nearly blind" and the pilot-evidence table; the H4 family counts as blind because no E4 data existed). Blind (H1(b), H2(c, d, e), all H4 and Rev. H4 rows, H6(a), P5): 19 predictions, 8 Confirmed, 6 Refuted, 4 Inconclusive, 1 Uninformative. Already seen in the pilot (H1(a), H2(a), H2(b), H3(a), H3(b), H3(c1), H3(c2), H3(d), H6(b)): 9 predictions, 6 Confirmed, 2 Refuted, 1 Uninformative. The remaining 46 (D-series, reviewer and revision rows) were written mid-study and are not classified. Evidence is in the PREDICTIONS.md outcome tables (Steps 7 to 11) and the keys above. Tally: {{TALLY}}.
 
 | ID | Author | Prediction (short) | Verdict | Note |
 |---|---|---|---|---|
@@ -106,8 +108,8 @@ Every pre-registered prediction, scored as written. Rule: predictions that name 
 | H2(d) | Agent | Amplitude = poly-2 twin within 0.005 | Confirmed | |
 | H2(e) | Agent | VQC with vs without entanglement < 0.02 | Refuted | entanglement-free VQC better |
 | H2(f) | Agent | Angle Gram ≈ RBF Gram (corr > 0.98) | Confirmed | |
-| H2(g) | Agent | heis-proj vs product twin < 0.01 | Confirmed | point estimate; CI wider |
-| H2(h) | Agent | Rotation seed / permutation change < 0.013 | Confirmed | narrowly (rot99) |
+| H2(g) | Agent | heis-proj vs product twin < 0.01 | Inconclusive | CI [−0.0078, +0.0151] crosses 0.01; lenient: Confirmed |
+| H2(h) | Agent | Rotation seed / permutation change < 0.013 | Inconclusive | rot99 CI [−0.0227, −0.0010] crosses 0.013; lenient: Confirmed |
 | H3(a) | Agent | s = 1 concentration geometric in n | Confirmed | |
 | H3(b) | Agent | s = 1 shortfall grows with n (ρ > 0.8) | Refuted | flat from n = 2 |
 | H3(c1) | Agent | Tuned s falls with n | Refuted | true for n ≥ 4, not from n = 2 |
@@ -120,7 +122,7 @@ Every pre-registered prediction, scored as written. Rule: predictions that name 
 | H3(h′) | Agent | zz-fid loses < 0.01 at 1000 shots | Refuted | |
 | H3(i) | Agent | Scaled grids: no arm at an edge in > half the folds | Refuted | 9 arms fired the edge rule |
 | Grid rule √(10/n) | Reviewer | Scale grids transfer across widths | Refuted | held for fidelity kernels, failed for heis-proj |
-| H4(a) | Agent | Trained kernel gain ≤ 0.01 | Confirmed | 5 folds |
+| H4(a) | Agent | Trained kernel gain ≤ 0.01 | Inconclusive | CI upper +0.0163; lenient: Confirmed |
 | H4(b) | Agent | Tuned ZZ loses < 0.01 (1000) and < 0.03 (100 shots) | Refuted | |
 | H4(b′) | Reviewer | 100 shots lose clearly more than 1000 | Inconclusive | right direction, CI includes 0 |
 | H4(b″) zz | Agent | zz-fid ≈ −0.07 at 100 shots | Refuted | −0.040 |
@@ -130,7 +132,7 @@ Every pre-registered prediction, scored as written. Rule: predictions that name 
 | H4(e) | Agent | Noisy Gram min eigenvalue ≈ −0.8 / −2.5 | Refuted | about 2× smaller (wrong scale assumed) |
 | H4(f) | Reviewer | Spectral truncation reproduces the noisy AUC within 0.015 | Confirmed | post-hoc check |
 | H4(g) | Reviewer | Projected saves ≈ 133× circuits | Confirmed | arithmetic plus equal-total result |
-| H4(h) | Agent | Trained kernel: alignment up, AUC ≤ +0.005 | Confirmed | |
+| H4(h) | Agent | Trained kernel: alignment up, AUC ≤ +0.005 | Inconclusive | CI upper +0.0163; lenient: Confirmed |
 | H6(a) | Agent | Quantum ARI within 0.05 of RBF | Uninformative | RBF ARI < 0.1 |
 | H6(b) | Agent | s = 1 ZZ ARI < 0.05 | Uninformative | every method ≈ 0 |
 | H6(c) | Agent | RBF ARI < 0.1 | Confirmed | |
@@ -144,12 +146,12 @@ Every pre-registered prediction, scored as written. Rule: predictions that name 
 | D7(b) | Reviewer | g_gen falls to 1 to 3 | Confirmed | |
 | D7(b′) | Agent | g_gen stays 3 to 5 | Refuted | |
 | D7(c) | Reviewer + agent | Plain linear control within 0.005 at t ≤ 0.05 | Refuted | bandwidth not matched; see D8 |
-| D7(d) | Agent | Plain control within 0.01 at t = 0.1 | Confirmed | |
+| D7(d) | Agent | Plain control within 0.01 at t = 0.1 | Inconclusive | +0.0041 [−0.0029, +0.0111] (e2t_folds.csv); lenient: Confirmed |
 | D7(e) | Agent | Fixed t = 0.1 reproduces E1 | Confirmed | |
 | D8(a) | Agent | Matched control within 0.005 at t = 0.01, 0.03 | Inconclusive | holds where C is not edge-bound |
-| D8(b) | Agent | At t = 0.1 the control differs, but < 0.01 | Confirmed | |
+| D8(b) | Agent | At t = 0.1 the control differs, but < 0.01 | Inconclusive | CI upper +0.0168; lenient: Confirmed |
 | D8(c) | Agent | C ≤ 10⁶ recovers t = 0.01 | Confirmed | |
-| D9 | Reviewer + agent | Fisher control within 0.003 / 0.005 of zz-fid | Confirmed | |
+| D9 | Reviewer + agent | Fisher control within 0.003 / 0.005 of zz-fid | Inconclusive | CI upper +0.0054; lenient: Confirmed |
 | D10 | Reviewer + agent | Rotation seed explained by the linear limit at t = 0.1 | Refuted | |
 | D11 | Agent | Entangled VQC has higher training loss | Confirmed | |
 | D12 | Reviewer + agent | Aliasing: kernel non-monotone in distance at n = 2, s = 1 | Confirmed | modest rise |
@@ -157,11 +159,11 @@ Every pre-registered prediction, scored as written. Rule: predictions that name 
 | D14 | Reviewer | t·‖A‖ constant across n | Uninformative | t at grid edge |
 | D15 | Agent | Rotation-seed control spread ≤ 0.01 at t = 0.05 | Inconclusive | C-edge-bound, grid-dependent |
 | Sd account | Agent | Within-feature sd larger at small n | Refuted | |
-| Rev. H1 ZZ | Reviewer | Tuned ZZ within ±0.01 of RBF | Confirmed | point estimate; CI to −0.018 |
+| Rev. H1 ZZ | Reviewer | Tuned ZZ within ±0.01 of RBF | Inconclusive | CI to −0.018; lenient: Confirmed |
 | Rev. H1 VQC range | Reviewer | VQC AUC 0.81 to 0.84 | Refuted | 0.783 |
 | Rev. H1 VQC relative | Reviewer | VQC closer to LogReg than RBF | Confirmed | below both |
 | Rev. H2 Gram corr | Reviewer | ZZ and angle Gram corr > 0.98 | Refuted | one fold |
-| Rev. H2 ring | Reviewer | Ring vs linear within 0.005 | Confirmed | |
+| Rev. H2 ring | Reviewer | Ring vs linear within 0.005 | Inconclusive | CI [−0.0096, +0.0037]; lenient: Confirmed |
 | Rev. H2 VQC ⟨Z₀⟩ | Reviewer | ⟨Z₀⟩ VQC without entanglement trails by > 0.05 | Uninformative | configuration not run |
 | Rev. H3 shots | Reviewer | < 10³ shots at tuned scale, n = 10 | Confirmed | |
 | Rev. H4 100 shots | Reviewer | Tuned ZZ loses < 0.02 at 100 shots | Refuted | |
@@ -181,5 +183,6 @@ Every pre-registered prediction, scored as written. Rule: predictions that name 
 - **Compute.** About 4.4 h on 2 cores against a 50-minute plan, because of edge-rule reruns and review diagnostics. The notebook reads cached results; RECOMPUTE tiers are in EXPERIMENT_PLAN.md §0.
 
 ## 6. Open items (not resolved before the freeze)
+- No replication on new rows: every result uses the same 1000-row sample; seed 2029 is a re-partition of it. The other 17,020 MAGIC rows (outside the dev and experiment samples) were never used.
 - Why heis-proj prefers smaller t at n = 6 and 8 (unexplained; the optimum is at or below the grid edge).
 - Rotation-seed sensitivity of the Heisenberg encoding (refuted at t = 0.1, inconclusive at t = 0.05).

@@ -83,11 +83,11 @@ fig.tight_layout(); fig.savefig("figures/e4_alignment.png", dpi=150); plt.close(
 Fz = rows(E2T, "zz-fisher-rbf (classical)"); Hl = rows(E2T, "heis-lin matched t=0.05 Cx"); Hp = rows(E2T, "heis-proj t=0.05 Cx")   # no C-edge hits in either; at t = 0.1 the control is better by +0.0086 [+0.0003, +0.0168] (nonlinear terms hurt the quantum kernel)
 pz = paired(Fz, ZZ); ph = paired(Hl.loc[Hl.index.intersection(Hp.index)], Hp.loc[Hl.index.intersection(Hp.index)])
 fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.5))
-for a, (x, yv, lab, pp, t) in zip(ax, [(ZZ.roc_auc, Fz.roc_auc.reindex(ZZ.index), "quantum zz-fid (tuned s)", pz, "ZZ fidelity kernel vs classical RBF with its Fisher metric"),
-                                      (Hp.roc_auc, Hl.roc_auc.reindex(Hp.index), "quantum heis-proj (t = 0.05, C to 1e6)", ph, "Heisenberg projected kernel at t = 0.05 vs classical RBF on A·x (matched bandwidth)")]):
+for a, (x, yv, lab, pp, t) in zip(ax, [(ZZ.roc_auc, Fz.roc_auc.reindex(ZZ.index), "quantum zz-fid (tuned s)", pz, "ZZ fidelity kernel vs\nclassical RBF with its Fisher metric"),
+                                      (Hp.roc_auc, Hl.roc_auc.reindex(Hp.index), "quantum heis-proj (t = 0.05, C to 1e6)", ph, "Heisenberg projected kernel (t = 0.05) vs\nclassical RBF on A·x (matched bandwidth)")]):
     v = yv.dropna(); xv = x.reindex(v.index); a.scatter(xv, v, color="#1A365D", s=18); lo, hi = min(xv.min(), v.min()) - .01, max(xv.max(), v.max()) + .01
-    a.plot([lo, hi], [lo, hi], "k:", lw=1); a.set_xlabel(lab + " AUC"); a.set_ylabel("classical control AUC"); a.set_title(t, fontsize=7.5)
-    a.text(0.04, 0.9, f"Δ = {pp['d']:+.4f}\n[{pp['lo']:+.4f}, {pp['hi']:+.4f}]  n={pp['n']}", transform=a.transAxes, fontsize=8)
+    a.plot([lo, hi], [lo, hi], "k:", lw=1); a.set_xlabel(lab + " AUC"); a.set_ylabel("classical control AUC"); a.set_title(t, fontsize=8.5)
+    a.text(0.04, 0.84, f"control − quantum\nΔ = {pp['d']:+.4f}\n[{pp['lo']:+.4f}, {pp['hi']:+.4f}]  n={pp['n']}", transform=a.transAxes, fontsize=8)
 fig.tight_layout(); fig.savefig("figures/controls_side_by_side.png", dpi=150); plt.close(fig)
 print("controls:", pz, ph)
 json.dump(dict(eq_total=eq_total, repro=repro, accounting=acc), open("results/e4_accounting.json", "w"), indent=1, default=float)

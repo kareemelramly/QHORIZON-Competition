@@ -339,3 +339,6 @@ One extra outer seed (2029, 5 folds, same 1000 rows, new partitions, final grids
 |---|---|---|---|
 | Revision 8 | No conclusion flips on seed 2029 (5 folds) | 0 of 20 checks flip (results/s11_stability.csv). Largest moves: heis-proj 100 shots vs exact −0.045 → −0.057; zz-fid 1000 shots −0.028 → −0.036; heis-proj vs RBF −0.004 → −0.001. z-only minus zz-fid's seed-2029 CI excludes 0 (+0.0072 [+0.0007, +0.0137]); at 15 folds it did not | **Confirmed** |
 The full scoreboard of every pre-registered prediction (agent and reviewer) is FINDINGS.md §4.
+
+## Revision 9 (Gate C review, Fri 27 Nov 23:50): scoring rule
+The outcome tables above keep the verdicts as first scored. FINDINGS.md §4 now scores "within ±X" predictions strictly (Confirmed only if the 90% CI lies inside ±X; Inconclusive if only the point estimate does). Nine verdicts change from Confirmed to Inconclusive: H2(g), H2(h), H4(a), H4(h), D7(d), D8(b), D9, Rev. H1 ZZ, Rev. H2 ring. Strict tally 36 / 21 / 13 / 4; lenient tally 45 / 21 / 4 / 4. Blind vs already-seen counts use the classification written above ("Blind or nearly blind" and the pilot-evidence table).

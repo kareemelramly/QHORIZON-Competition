@@ -390,3 +390,42 @@ Open: reviewer's answers to reviews/step_11_review_questions.md; tag results-fro
 
 ## Step 12: notebook and README
 No outside review yet. Questions: `reviews/step_12_review_questions.md`; positions: `reviews/step_12_positions.md`. Workspace timings: off 5 s, headline 247 s; judging-laptop timings pending (Step 15).
+
+## Step 13: report
+No outside review yet. Questions: `reviews/step_13_review_questions.md`; positions: `reviews/step_13_positions.md`. Report 4 pages, every number traced by test.
+
+## Step 13 round 1: outside review (verbatim in reviews/step_13_outside_review.md)
+| # | Comment | Decision | Evidence |
+|---|---|---|---|
+| 1 | Q1.1 [FIX] controls wording | ACCEPTED WITH CHANGES | Checked qhorizon/quantum_kernels.py: heisenberg_jacobian is a finite-difference Jacobian of the circuit's features (reviewer right), but fisher_metric is also computed from the statevector by finite differences (h = 1e-4), not analytically. New wording: both control metrics are read once from the circuit; t ≤ 0.05 scope and the t = 0.1 gap (+0.0086 [+0.0003, +0.0168]) stated. |
+| 2 | Q1.1 Gram parenthetical | ACCEPTED | H2(f) compared the angle Gram with RBF (Confirmed in FINDINGS §4). Now: Gram compared for angle and ZZ; heis-proj by AUC only. |
+| 3 | Q1.2 [FIX] E2 heading | ACCEPTED | 'Tuned quantum kernels match classical Gaussian controls'. |
+| 4 | Q1.3 [FIX] 'entanglement does not' | ACCEPTED | VQC: removing entanglement +0.081 [+0.051, +0.111]; reviewer wording used, with 'matched' in place of 'acts as'. |
+| 5 | Q1.4 [FIX] cost comparator | ACCEPTED | Equal-total results −0.041 and −0.031 (e4_accounting.json) support '0.03 to 0.04'. |
+| 6 | Q1.5 margin disclosure | ACCEPTED | PREDICTIONS.md l.23: margin set after Phase B. Smallest supported margin 0.0147 → 'down to ±0.015'. |
+| 7 | Q2 [FIX] name the outside reviewer as an AI | ACCEPTED | True per the reviewer's own statement; TR-C4. Build agent named with models (Opus 5.5 and Sonnet 5.5). |
+| 8 | Q2 'Kareem holding a veto' | DECLINED | PROJECT_BRIEF §2: the agent's decisions are final; the only joint decision is the dataset. Report says that. |
+| 9 | Q2 Kareem statements | ACCEPTED WITH CHANGES | 'commissioned and approved the build protocol'; 'relayed the outside reviews'; laptop timing kept (measured Fri 27 Nov, 8.7 s / 340.7 s). Kareem must confirm before submission. |
+| 10 | Q2 credit the papers | ACCEPTED | REVIEWER_NOTES Step 2: Kareem supplied 2403.07059 and 2607.01197; Yu et al. added to references. |
+| 11 | Q3 rotation seed | ACCEPTED | −0.012 [−0.023, −0.001] and +0.003 [−0.011, +0.016], 5 folds, at the headline t; findings_numbers e2.d.heisproj_rot*. |
+| 12 | Q3 scoreboard blind/seen split | PARTLY ACCEPTED | All four counts added (45/21/4/4). Blind split declined: PREDICTIONS.md l.50 defines blindness per hypothesis part, which does not map one-to-one onto the 74 scored rows; a split now would be a post-hoc classification. |
+| 13 | Q3 stability wording | ACCEPTED | 're-partition into new folds ... not a replication on new rows'. |
+| 14 | Q3 concentration sentence | ACCEPTED | Already present; now with 0.30 → 0.0018 and 0.13. |
+| 15 | Q3 reference rows descriptive | ACCEPTED | In the Table 1 caption. |
+| 16 | Q3 drop ROC inset / shorten VQC | DECLINED / ACCEPTED | Two-column LaTeX layout fits 4 pages with the inset; TPR at FPR 0.05 added to the text anyway. VQC passage is two sentences. |
+| 17 | Format | USER | Report rebuilt as academic LaTeX (article, 11 pt, two-column, letter); user instruction overrides the earlier document style. |
+
+## Step 11 round 2: Gate C review (repeat)
+| # | Comment | Decision | Evidence |
+|---|---|---|---|
+| 1 | Q1 [FIX] controls sentence in §1 | ACCEPTED WITH CHANGES | t = 0.1 gap +0.0086 [+0.0003, +0.0168] confirmed (findings_numbers ctl.d.heislin_vs_heisproj_t01). Both control metrics are read from the circuit (fisher_metric and heisenberg_jacobian are finite differences), so §1 says that rather than 'no circuit'. |
+| 2 | Q1 keep the 133x comparator | ACCEPTED | §1 now says 'than compute-uncompute fidelity estimation; exact RBF needs no shots and beats both'. |
+| 3 | Q2 four explanations | NO CHANGE NEEDED | FINDINGS §2 already states all four (H2, H3, H4 mechanism bullets). |
+| 4 | Q3 [FIX] strict scoring rule | ACCEPTED | The point-estimate rule was decided at scoring time (PREDICTIONS outcome tables), not pre-registered, so the strict rule is primary. Nine Confirmed → Inconclusive: H2(g), H2(h), H4(a), H4(h), D7(d) (+0.0041 [−0.0029, +0.0111], computed from e2t_folds.csv), D8(b), D9, Rev. H1 ZZ, Rev. H2 ring. Tally 36/21/13/4; lenient 45/21/4/4 shown beside it. PREDICTIONS Revision 9. |
+| 5 | Q3 [FIX] blind/seen split | ACCEPTED (reconsidered) | New to me: PREDICTIONS.md already contains a pre-E1 classification (the 'Blind or nearly blind' line and the pilot-evidence table), so the split does not need a post-hoc judgement. Blind 19: 8/6/4/1. Seen 9: 6/2/0/1. 46 unclassified. |
+| 6 | Q4 z-only direction | ACCEPTED | Wilcoxon p = 0.015 verified in results/e2_paired.json (nominal); sentence added to §1 with 'not claimed as significant'. |
+| 7 | Q4 [FIX] seed 2029 = re-partition | ACCEPTED | §3 retitled; §6 lists the missing replication on new rows (17,020 unused MAGIC rows). |
+| 8 | Q5 Gate C | PASS | Applied before any freeze (no results-frozen tag yet). findings_numbers.csv and the manifest are unchanged; render test passes. |
+
+## Step 14: slides
+No outside review yet. Questions: `reviews/step_14_review_questions.md`; positions: `reviews/step_14_positions.md`.

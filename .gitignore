@@ -5,3 +5,9 @@ __pycache__/
 .venv/
 venv/
 results/nb_headline_*
+report/.fonts/
+report/*.aux
+report/*.log
+report/*.fls
+report/*.fdb_latexmk
+report/*.out

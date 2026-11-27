@@ -56,3 +56,6 @@
 | 2026-11-27 15:56 | 10 | Step 10 results | EXPERIMENT_PLAN.md §1 budget | Step 10 compute ≈ 55 min (E4 shots 24, trainable kernel 21 (finite-difference gradients, plan said 2.5), E6 1, diagnostics and rot-seed retest 9); cumulative ≈ 4.4 h |
 | 2026-11-27 17:26 | 11 | DECISIONS 2026-11-27 17:26 rows 1-2 | FINDINGS.md (now rendered), report/FINDINGS.tmpl.md, results/MANIFEST.sha256, scripts/step11_*.py, render_findings.py, make_manifest.py | Gate C artefacts; Step 11 compute 23 min (cumulative ≈ 4.8 h) |
 | 2026-11-27 17:52 | 12 | DECISIONS 2026-11-27 17:52 rows 1-2 | notebooks/main.ipynb, scripts/build_main_notebook.py, README.md, tests/test_main_notebook.py | Notebook, tiers, README. Measured in the workspace: off 5 s, headline 247 s (max AUC diff 1.1e-16). Judging-laptop timing not yet measured |
+| 2026-11-27 23:19 | 13 | DECISIONS 2026-11-27 23:19 | report/report.pdf, scripts/build_report.py, scripts/check_report_numbers.py, tests/test_report.py, figures/controls_side_by_side.png (titles wrapped; data unchanged, manifest OK) | Report, 4 pages |
+| 2026-11-27 23:30 | 13 | REVIEWER_NOTES Step 13 round 1 | report/report.tex, report/report.pdf, scripts/build_report.py, tests/test_report.py | LaTeX report, review applied |
+| 2026-11-27 23:45 | 14 | DECISIONS 2026-11-27 23:45 | slides/SCRIPT_AND_QA.md, deck artifact | Slides and script |
