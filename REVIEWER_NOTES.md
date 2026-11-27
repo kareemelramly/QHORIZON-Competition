@@ -263,3 +263,12 @@ Open: tag `working-baseline` (reviewer runs git); Gate B audit (reviewer runs st
 Delta: 45 tests pass (121 s, no warnings); smoke notebook 107 s, reproduces committed results to 1.1e-16.
 Impact Check (Step 6): EXPERIMENT_PLAN.md §0 wording and scope (PLAN_CHANGELOG 2026-11-27 05:52). E1 classical rows will recompute once under the new cache key (about 1 min). No RERUN NEEDED for passed steps' conclusions.
 **Step verdict:** PASS, Gate B (2026-11-27 05:52). Independent audit reproduced every committed number; no blocker, no outer-test leakage; all SHOULD-FIX items fixed or disclosed.
+
+## Step 7: E1 headline comparison
+### Pre-step notes
+(none)
+Built (2026-11-27 11:05): scripts/step07_e1.py, scripts/step07_analyze.py; results/e1_folds.csv, e1_scores.csv, e1_summary.csv, e1_paired.json, e1_confusion.csv, e1_heis_proj_grid1_* and grid2_*; figures/e1_auc_paired.png, e1_vqc_loss.png.
+Result: RBF 0.9079, heis-proj 0.9038 (final grid), LogReg 0.8749, KNN 0.8676, VQC 0.7827. ΔAUC(heis-proj − RBF) = −0.0041, 90% CI [−0.0147, +0.0064] (final grid); −0.0275 [−0.0407, −0.0142] on the first grid. g_gen median 3.99 vs √N 28.3.
+Edge rule fired twice for heis-proj (t 8/15, then C 9/15); t = 0.1 now at the bottom edge in 15/15 folds (cap reached, reported). Predictions scored in PREDICTIONS.md: H1′(a), H1′(c), H1′(d) confirmed on the final grid; P5 refuted on the point estimate.
+Impact Check (Step 7): EXPERIMENT_PLAN.md §0 heis grids (PLAN_CHANGELOG 2026-11-27 11:05); the shifted t grid is shared by every Heisenberg arm in Step 8. E1 classical rows recomputed identically under the new code version. No RERUN NEEDED for passed steps; Step 8 E2a to E2g must use the shifted grids (qhorizon/quantum_kernels.py already does).
+Open: reviewer's answers to Q1 to Q7 (reviews/step_07_review_questions.md).

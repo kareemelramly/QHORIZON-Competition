@@ -31,7 +31,7 @@ Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisio
 | RBF SVM | γ ∈ {0.003, 0.01, 0.03, 0.1, 0.3} × C ∈ {0.1, 1, 10, 100, 1000} (Step 4 impact check: the old grid {0.03 … 3} hit its bottom edge in 15/15 folds) |
 | LogReg (reference) | C: 25 log-spaced in [10⁻³, 10³] |
 | KNN (reference) | k ∈ {1, 3, …, 49} |
-| heis-proj, heis-fid | t ∈ {0.2, 0.5, 1, 2, 4} × C |
+| heis-proj, heis-fid | t ∈ {0.1, 0.2, 0.5, 1, 2} × C ∈ {0.1 … 1000} (heis-fid); heis-proj C ∈ {1 … 10⁴}. **Edge-rule history (Step 7):** first grid t ∈ {0.2 … 4} selected t = 0.2 in 8/15 folds → t shifted one step (0.1 added, 4 dropped); on the second grid C = 1000 was selected in 9/15 folds → heis-proj's C grid shifted one step (10⁴ added, 0.1 dropped; selection unchanged, AUC identical). t = 0.1 is now selected in 15/15 folds: second hit on the same parameter, **reported, not shifted** (cap of one shift). The shifted t grid is shared by every Heisenberg arm (E2a varies only the kernel type). |
 | zz-fid, zz-proj, zz-ring, z-only, zz-noquad, zz-fixedpair | s ∈ {0.003, 0.01, 0.03, 0.1, 0.3} × C |
 | angle-fid, prod-proj (twin) | s ∈ {0.3, 0.6, 1, 1.5, 2} × C |
 | amplitude-fid (4 qubits), poly-2 twin | C: 25 log-spaced in [10⁻², 10⁴] (no bandwidth parameter) |

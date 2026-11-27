@@ -288,11 +288,12 @@ class QuantumKernelSearch(BaseEstimator, ClassifierMixin):
 
 # ---- model registry (EXPERIMENT_PLAN.md §0 grids) ----
 C_GRID = (0.1, 1, 10, 100, 1000)
-T_GRID = (0.2, 0.5, 1, 2, 4)
+T_GRID = (0.1, 0.2, 0.5, 1, 2)   # shifted one step past the 0.2 edge at Step 7 (edge rule: 8/15 folds selected 0.2); was (0.2, 0.5, 1, 2, 4)
 S_ZZ = (0.003, 0.01, 0.03, 0.1, 0.3)
 S_ANGLE = (0.3, 0.6, 1, 1.5, 2)
 SPECS = {
-    "heis-proj": dict(encoding="heisenberg", kernel="projected", scale_grid=T_GRID),
+    # C grid shifted one step up at Step 7 (edge rule: C = 1000 selected in 9/15 folds on the second grid); t cap of one shift reached
+    "heis-proj": dict(encoding="heisenberg", kernel="projected", scale_grid=T_GRID, C_grid=(1, 10, 100, 1000, 10000)),
     "heis-fid": dict(encoding="heisenberg", kernel="fidelity", scale_grid=T_GRID),
     "zz-fid": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ),
     "zz-proj": dict(encoding="zz", kernel="projected", scale_grid=S_ZZ),

@@ -46,3 +46,4 @@
 | 2026-11-27 05:27 | 5 | DECISIONS rows 2-3 | EXPERIMENT_PLAN.md §2 | + E2g; + geometric difference |
 | 2026-11-27 05:27 | 5 | DECISIONS rows 2-3 | steps/step_07_E1.md, steps/step_08_E2.md | + geometric difference; + E2g |
 | 2026-11-27 05:52 | 6 | Gate B + outside review | EXPERIMENT_PLAN.md §0 | gamma rate wording; VQC trains on all 800 rows + budget disclosure + settings check; scope of 'training rows only'; KNN note; shot seeds; cache key |
+| 2026-11-27 11:04 | 7 | DECISIONS 2026-11-27 11:04 rows 1-4 | EXPERIMENT_PLAN.md §0, steps/step_07_E1.md, qhorizon/quantum_kernels.py | heis t grid and heis-proj C grid shifted by the edge rule; scale of the shared t grid for heis-fid |

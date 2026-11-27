@@ -1,4 +1,5 @@
-Version: 6
+Version: 7
+Changed in Step 7: edge rule fired for heis-proj (t then C); grids shifted once each; all three grid versions reported (see EXPERIMENT_PLAN.md §0); results in results/e1_*.csv, results/e1_paired.json
 Changed in Step 2: primary comparison pre-registered: tuned ZZ vs tuned RBF, TOST ±0.02 with Nadeau–Bengio SE; Wilcoxon still reported
 Changed in Step 2: headline pair is heis-proj vs RBF (dev-set rule, PREDICTIONS.md Revision 2); CI primary, TOST secondary; LogReg/KNN out of the head-to-head
 Changed in Step 2: VQC as a fixed-settings secondary row (no significance claim, loss curve shown); TPR pooled per seed and partial AUC (FPR 0 to 0.1); LogReg and KNN as reference rows

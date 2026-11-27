@@ -197,3 +197,15 @@ Note: tuned scales are not comparable across encodings: at the same s the H+P(2s
     - with 1000 shots: heis-proj 0.826; zz-fid 0.843, with training-Gram minimum eigenvalue −0.718 (clipped).
   - **Bearing on predictions:** these bear weakly on H2(b) (the default-scale gap), H2(a, g) and H4(b). All are one-fold, untuned values.
   - **VQC training-loss check (training rows only, no test AUC):** final loss 0.549 at lr 0.01.
+
+## Step 7 outcomes (E1; 2026-11-27 11:04 EET; appended, no prediction edited)
+Final E1 rows: heis-proj on the third grid (t ∈ {0.1 … 2}, C ∈ {1 … 10⁴}); 15 paired folds; ROC-AUC mean ± sd: RBF 0.9079 ± 0.0203, heis-proj 0.9038 ± 0.0206, LogReg 0.8749, KNN 0.8676, VQC 0.7827 ± 0.0248.
+| ID | Prediction | Result | Verdict |
+|---|---|---|---|
+| H1′(a) | 90% CI of AUC(heis-proj) − AUC(RBF) inside ±0.02 | Δ = −0.0041, 90% CI [−0.0147, +0.0064], p = 0.50; TOST ±0.02 passes; smallest supported margin 0.0147. **On the first grid:** Δ = −0.0275 [−0.0407, −0.0142], outside ±0.02, quantum significantly worse (Wilcoxon p = 6e-5) | **Confirmed on the final grid; the verdict depended on the t grid** (edge rule fired). t is still at its edge (0.1, 15/15 folds): equivalence is shown for a possibly under-tuned quantum model |
+| H1′(c) | At matched FPR and in pAUC over FPR 0 to 0.1, heis-proj is not significantly better than RBF | pAUC Δ = −0.0165 [−0.0473, +0.0142]; TPR at FPR 0.05: −0.057, +0.017, −0.028 per seed (mean −0.022); at 0.10: −0.034, +0.060, −0.061 | **Confirmed** (not better; also not shown equivalent in pAUC, CI wider than ±0.02) |
+| H1′(d) | g_gen(heis-proj vs RBF) median over folds < √N/4 ≈ 7 | median 3.99 (range 2.33 to 4.13) against √N = 28.3; first grid: median 213 (range 17 to 3845) | **Confirmed on the final grid.** The first-grid value was far above √N: the Gram changed character as t fell |
+| P5 | The dev-set gap (+0.0013) does not grow in E1 | −0.0041 (final grid), −0.0275 (first grid): sign changed and magnitude grew | **Refuted on the point estimate; statistically inconclusive** (CI includes 0 on the final grid) |
+| H1(b) (descriptive, H1(b′)) | VQC scores ≥ 0.02 below the kernel model | VQC − heis-proj = −0.121 [−0.153, −0.090], 0/15 folds; VQC − RBF = −0.125 | Holds, but the VQC has 1 setting vs 25: not budget-matched, no significance claim |
+| Reviewer H1 (relative part) | VQC closer to LogReg than to RBF | VQC 0.783: 0.092 below LogReg, 0.125 below RBF | Holds, but below both; the absolute range 0.81 to 0.84 was too high (different sample, see Step 4 note) |
+| H1 (reviewer, ZZ within ±0.01 of RBF) | n/a: the headline model is heis-proj; ZZ is tested in E2 | | not scored here |
