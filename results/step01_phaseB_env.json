@@ -1,0 +1,42 @@
+{
+  "python": "3.11.15",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "seeds": [
+    777,
+    778,
+    779
+  ],
+  "inner_seed": 4242,
+  "grids": {
+    "s": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "C": [
+      0.1,
+      1,
+      10,
+      100,
+      1000
+    ],
+    "gamma": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "lr_C": "logspace(-3,3,25)",
+    "knn_k": "1..49 odd"
+  },
+  "versions": {
+    "pennylane": "0.45.1",
+    "pennylane_lightning": "0.45.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1"
+  }
+}

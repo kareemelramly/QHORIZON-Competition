@@ -16,3 +16,9 @@
 | 2026-11-26 23:00 | 0 (round 2) | DECISIONS 2026-11-26 23:00 | steps/step_02_question.md v2→v3 | + optional E6 hypothesis |
 | 2026-11-26 23:00 | 0 (round 2) | DECISIONS 2026-11-26 23:00 | steps/step_03_plan.md v1→v2 | + E6 in plan |
 | 2026-11-26 23:00 | 0 (round 2) | DECISIONS 2026-11-26 23:00 | PROJECT_BRIEF.md §7, §8, §10.5 | Step 10 window label; cut item 2 marked CUT, E6 cut position; notebook 10 idea adopted for E6 |
+| 2026-11-26 23:30 | 1 | Reviewer request 'full questions separately then answers' | PROJECT_BRIEF.md §4 E1 | + per-step questions file and positions file |
+| 2026-11-27 03:34 | 1 | DECISIONS 03:34 rows 2, 4 | steps/step_03_plan.md v2→v3 | + MAGIC constraints from Phase B |
+| 2026-11-27 03:34 | 1 | Phase B VQC timing | steps/step_05_quantum.md v2→v3 | + 10-qubit loss-decrease test |
+| 2026-11-27 03:34 | 1 | DECISIONS 03:34 row 2 | steps/step_09_E3.md v1→v2 | sweep reaches native 10 |
+| 2026-11-27 03:40 | 2 | DECISIONS 03:40 row 2 | steps/step_07_E1.md v1→v2 | quantum vs best classical Wilcoxon → pre-registered ZZ vs RBF TOST primary; Wilcoxon secondary |
+| 2026-11-27 03:40 | 2 | DECISIONS 03:40 row 3; audit | steps/step_03_plan.md v3→v4 | + pool definition, skew transform decision, feature order |

@@ -45,3 +45,57 @@ Impact Check (round 1): Section 10 evidence row already logged; setup_env.bat ad
 Impact Check (round 2): see PLAN_CHANGELOG.md rows 22:55 and 23:00 (9 step files bumped, brief §7/§8/§10). RERUN NEEDED: Step 0 laptop check with the new pins (scripts\setup_env.bat), about 10 min, carried into Step 1.
 
 **Step verdict:** PASS stands (2026-11-26 23:00). All changes applied and verified in the workspace on Python 3.11.
+
+## Step 1: Dataset selection (joint)
+### Pre-step notes
+(none; Step 0 round 2 input applies: mandatory gap criterion, outside-review shortlist)
+### Round 1, Phase A STOP (2026-11-26 23:25)
+**Reviewer said (verbatim), 2026-11-27 03:22:**
+> [outside review attached, verbatim in reviews/step_01_outside_review.md] continue step1 and then run step 2
+| # | Tag | Comment (short) | Agent decision | Reason / evidence |
+|---|-----|-----------------|----------------|-------------------|
+| 1 | outside | Gap rule is circular (select on a gap, then report it) | ACCEPTED WITH CHANGES: the rule stays (reviewer's mandatory override, and the dataset is the reviewer's call), but every number used to choose is disclosed as seen before pre-registration, and P5 (winner's curse) is pre-registered | Rule removal is the reviewer's veto, not mine |
+| 2 | outside [factual] | Wrong noise measure: should be paired differences, not one model's fold sd | ACCEPTED | Phase B uses a Nadeau–Bengio corrected paired t over 15 paired folds, pass if abs(t) > 2. Plain paired SE would be anticonservative (overlapping training sets) |
+| 3 | outside | Rule favours large datasets | ACCEPTED WITH CHANGES: noted as a limitation; the paired test reduces it, and all three Phase B sets are capped at N ≤ 1000 | Same N removes most of the size effect between the three |
+| 4 | outside | Screen compared two classical kernels, one untuned | ACCEPTED | Matches Phase A reading 1; P2 tests it |
+| 5 | outside Q1 | MAGIC first, Phoneme second, SAheart medical option | Decided after Phase B | Phase B data decides |
+| 6 | outside Q2 | Do not add ILPD; drop German credit (sensitive attributes), Heart Cleveland, Ionosphere | ACCEPTED | Small-N argument holds; German credit uses sex/marital status and foreign-worker status (PMLB metadata lists personal_status, foreign_worker) |
+| 7 | outside Q2 | Cite the PMLB commit and the original UCI ID; say what PMLB changed | ACCEPTED | Goes into DATASET_SELECTION.md decision and the report |
+| 8 | outside Q3 | MAGIC is Monte Carlo; evaluate at low false-positive rates | ACCEPTED (verified) | UCI dataset 159 page: data MC generated (CORSIKA); accuracy not meaningful, ROC curve required |
+| 9 | outside Q3 | Phoneme about 70/30: report balanced accuracy too | ACCEPTED (verified) | Loaded: positive rate 0.293 |
+| 10 | outside Q3 | Save subsample indices, not only the seed | ACCEPTED | results/step01_phaseB_subsample_<name>.csv |
+| 11 | outside Q4 | Equal budget counted in configurations; tuned and default both reported | ACCEPTED | 25 configurations per model |
+| 12 | outside Q4 | ZZ pair term reaches about 20 rad and wraps; angle kernel is close to RBF with gamma = 1/4 | ACCEPTED | Agrees with the 0.09 off-diagonal measurement; P2 and P3 test it |
+| 13 | outside Q4 | If nothing passes after tuning: drop the rule, report the null | ACCEPTED WITH CHANGES: recommended to the reviewer, not done by me | Dataset and headline wording are reviewer vetoes |
+| 14 | outside Q5 | Phase B: MAGIC, Phoneme, SAheart; time one VQC epoch at 10 qubits | ACCEPTED | Run 03:25 |
+| 15 | outside | Pre-register predictions before Phase B; disclose screen and Phase B as seen | ACCEPTED | DATASET_SELECTION.md, P1 to P5, 03:24 |
+
+Phase B delta (03:32): no dataset passes the rule after tuning (P1 confirmed); at fixed default scale ZZ loses on all three, most on MAGIC (−0.107, t −5.31). Decision: MAGIC (93 / 81 / 70). Reviewer veto pending on the reframed rule.
+
+Impact Check (Step 1):
+| # | Affected file / step | Section | Old text (short) | New text | Triggering decision | Time impact |
+|---|---|---|---|---|---|---|
+| 1 | steps/step_03_plan.md | Scope | (none) | + MAGIC constraints: disjoint rows, seeds, no PCA, wider grids, VQC cost | Dataset MAGIC; Phase B | 0 |
+| 2 | steps/step_05_quantum.md | Tests | toy-set loss test | + 10-qubit MAGIC loss test | Phase B VQC divergence | +5 min |
+| 3 | steps/step_09_E3.md | Scope | capped by features | native 10 | Dataset MAGIC | 0 |
+| 4 | Schedule §7 | Step 1 | to 00:15 | ended 03:34; absorbed by the overnight gap | Overrun | 0 |
+No RERUN NEEDED (no passed step uses the dataset).
+
+**Step verdict:** PASS (2026-11-27 03:34). Dataset decided with evidence and reviewer input; the reframed gap rule awaits the reviewer's veto (a different choice means redoing Step 2, about 40 min).
+
+## Step 2: Question, hypotheses, data audit
+### Pre-step notes
+(none)
+Built (03:36 to 03:40): audit (results/step02_audit.json, figures/magic_correlation.png), research question, H1 to H4 + H6 + P5 with thresholds, primary comparison and margin, results-seen table (PREDICTIONS.md, pre-registered 03:36), why-this-dataset text. Verification: class counts sum to 19,020 (assert in scripts/step02_audit.py).
+Impact Check (Step 2):
+| # | Affected file / step | Section | Old text (short) | New text | Triggering decision | Time impact |
+|---|---|---|---|---|---|---|
+| 1 | steps/step_07_E1.md | Scope | Wilcoxon vs best classical | TOST ZZ vs RBF primary; Wilcoxon secondary | Primary comparison pre-registered | 0 |
+| 2 | steps/step_03_plan.md | Scope | (none) | + pool, skew transform, feature order | Audit | +10 min |
+No RERUN NEEDED.
+### Round 1 (2026-11-27 03:40)
+**Reviewer said (verbatim):**
+> (awaiting reply)
+| # | Tag | Comment (short) | Agent decision | Reason / evidence |
+|---|-----|-----------------|----------------|-------------------|
+**Step verdict:** (pending)

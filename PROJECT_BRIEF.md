@@ -27,6 +27,7 @@ E1. Report and ask. When the build and its verification are done, STOP. Post in 
    - Step report (max 15 lines): what you built, key numbers, checks passed/failed, open risks.
    - Numbered review questions: those in the step file's "Review questions", plus up to 2 of your own about decisions you are unsure of.
    - This line: "Comment with [FIX] or [IDEA], or reply NO COMMENTS. I will decide on each comment and explain why."
+   - Two files (reviewer request, Step 1): `reviews/step_NN_review_questions.md` with the full questions only, self-contained for an outside reviewer (context, numbers, options); and `reviews/step_NN_positions.md` with the answers of the agent, the prior-session report and any earlier outside reviewer. Commit both and send them in chat.
 E2. Record the reviewer's reply verbatim in REVIEWER_NOTES.md under this step and round.
 E3. Decide on every comment, one line each:
    - `ACCEPTED`

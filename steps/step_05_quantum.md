@@ -1,5 +1,6 @@
-Version: 2
+Version: 3
 Changed in Step 0: VQC readout is a trainable linear combination of all <Z_i> plus bias (reviewer FIX: <Z0> alone ignores features under no or shallow entanglement); test added
+Changed in Step 1: VQC loss diverged in the Phase B timing run (lr 0.05, random init): tune lr and init, test loss decreases at 10 qubits
 
 ### Goal
 Build a reusable, tested quantum module (QHack 2021 winners' pattern: a general module, not one-off cells).
@@ -7,7 +8,7 @@ Build a reusable, tested quantum module (QHack 2021 winners' pattern: a general 
 1. quantum_kernels.py: fidelity kernel computed by the statevector route (Section 10.2) with a `route="compute_uncompute"` reference option; feature map options: encoding {angle, ZZ, amplitude}, reps {1,2,3}, n_qubits ≤ 10 (asserted), entanglement {none, linear, ring}; optional trainable parameters (E4); optional finite shots (binomial model, Section 6); optional global depolarizing visibility v (closed form v²K + (1−v²)/2ⁿ). Test-vs-train kernel uses the same cached training states. sklearn-compatible estimator wrapping SVC(kernel="precomputed"). A `circuit_cost()` helper returns qubits, depth, total gates and two-qubit gates from `qml.specs`.
 2. vqc.py: angle encoding + L trainable layers (entanglement options incl. none), readout = trainable weighted sum Σᵢ wᵢ⟨Zᵢ⟩ + b over all qubits, same for every entanglement option (or one-vs-rest if multiclass). Reason: with ⟨Z0⟩ alone, entanglement "none" makes the output depend only on feature 0, and shallow linear entanglement only on features inside qubit 0's light cone (checked in Step 0 round 2), Adam, cross-entropy, fixed epochs; `lightning.qubit` with `diff_method="adjoint"`; sklearn-compatible; records loss curve and gradient norms; parameters initialised from the run seed.
 3. Circuit diagrams exported to figures/ (`qml.draw_mpl`).
-4. tests/: kernel symmetric, PSD (min eigenvalue ≥ −1e-8), diagonal ≈ 1; one 1- or 2-qubit kernel value matched to a hand-derived formula; statevector and compute-uncompute routes agree to 1e-10 on a 10×10 block; amplitude kernel equals squared cosine similarity; depolarizing closed form matches the explicit density-matrix calculation on 2 qubits; shot model mean within 3 standard errors of K; entanglement "none" has zero two-qubit gates; constructing 11 qubits raises; VQC loss decreases on a toy set; with entanglement "none", changing any single feature changes the VQC output (no ignored features).
+4. tests/: kernel symmetric, PSD (min eigenvalue ≥ −1e-8), diagonal ≈ 1; one 1- or 2-qubit kernel value matched to a hand-derived formula; statevector and compute-uncompute routes agree to 1e-10 on a 10×10 block; amplitude kernel equals squared cosine similarity; depolarizing closed form matches the explicit density-matrix calculation on 2 qubits; shot model mean within 3 standard errors of K; entanglement "none" has zero two-qubit gates; constructing 11 qubits raises; VQC loss decreases on a toy set and on 200 MAGIC training rows at 10 qubits (the Phase B timing run diverged from 0.664 to 2.899 at lr 0.05, random init); with entanglement "none", changing any single feature changes the VQC output (no ignored features).
 ### Constraints
 - Cite PennyLane docs/tutorials used. Log each design choice (encoding, ansatz, optimizer, learning rate) with a reason in DECISIONS.md.
 ### Acceptance criteria
