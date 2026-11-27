@@ -63,13 +63,13 @@ EX = E4[E4.level == "exact"].set_index("kernel").auc
 TS = ("All 74, strict rule & 36 & 21 & 13 & 4 \\\\\nAll 74, point-estimate rule & 45 & 21 & 4 & 4 \\\\\n"
       "Blind before E1 (19) & 8 & 6 & 4 & 1 \\\\\nInformed by pilot data (9) & 6 & 2 & 0 & 1 \\\\")
 
-TEX = r"""\documentclass[11pt,letterpaper]{article}
-\usepackage[margin=0.6in,top=0.55in,bottom=0.6in]{geometry}
+TEX = r"""\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.6in,top=0.5in,bottom=0.55in]{geometry}
 \usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[utf8]{inputenc}
 \usepackage{microtype,booktabs,graphicx,amsmath,amssymb,xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
-\usepackage{titlesec,float,caption,multicol}\captionsetup{font=small,labelfont=bf}
+\usepackage{titlesec,float,caption,multicol,enumitem}\captionsetup{font=small,labelfont=bf}
 \titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
 \titlespacing*{\section}{0pt}{1.0ex plus .3ex}{0.5ex}
@@ -79,83 +79,89 @@ TEX = r"""\documentclass[11pt,letterpaper]{article}
 \newcommand{\D}{\Delta}
 \renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.05}\renewcommand{\floatpagefraction}{0.85}\setcounter{topnumber}{4}\setcounter{totalnumber}{6}\setcounter{bottomnumber}{3}
 \title{\vspace{-1.2em}\Large\bfseries Do Quantum Kernels Beat a Tuned Classical Kernel?\\ A Controlled Study on the MAGIC Gamma-Telescope Data}
-\author{Kareem Abdellatif\\ \small Q//Horizon 2026 (AUC / Afretec) \quad\textperiodcentered\quad code, data and logs: repository README}
+\author{Kareem Abdellatif\\ \small Q//Horizon 2026 \quad\textperiodcentered\quad The American University in Cairo \quad\textperiodcentered\quad Afretec}
 \date{\vspace{-2.2em}}
-\begin{document}\maketitle
+\begin{document}\fontsize{10.5}{12.9}\selectfont\maketitle
 
 \begin{abstract}\noindent
-We ask whether quantum kernels or a variational quantum classifier (VQC) on 10 simulated qubits learn anything on a real 10-feature task that a tuned classical model does not. On a 1000-row sample of MAGIC, with 15 paired outer folds, a tuned Heisenberg projected kernel differs from a tuned RBF SVM by @E1D@ ROC-AUC (90\% corrected CI), equivalent at a $\pm0.02$ margin. Classical Gaussian kernels whose metric is read once from the circuit match the quantum kernels in AUC. Quantum kernels lose at default input scale and under finite shots, and a VQC is 0.12 AUC behind. The only gain is cost among quantum kernels.
+Do quantum kernels on 10 simulated qubits learn anything that a tuned classical model misses? On the MAGIC gamma-ray telescope data, with 15 paired train--test splits and corrected 90\% intervals, the best quantum model (a Heisenberg-encoded projected kernel) ties a tuned RBF support vector machine: $\D$ROC-AUC $=$ @E1D@. Classical Gaussian kernels built from each circuit's own geometry reproduce the quantum kernels, which explains the tie. Quantum kernels lose accuracy at their default input scale and under finite measurement shots. The one advantage is cost among quantum kernels: the projected kernel needs about 133 times fewer circuits than the fidelity kernel.
 \end{abstract}
 
 \section{Introduction}
-\textbf{Question.} Does a quantum kernel or a VQC on 10 simulated qubits learn anything on a real classification task that a tuned classical model does not, and if not, why? We answer it with five experiments, each built around hypotheses written before its result (\texttt{PREDICTIONS.md}) and a classical control, adding the error bars and tests missing from earlier QSVM comparisons~\cite{durch2023}. Table~\ref{tab:overview} gives the questions and answers; Section~4 gives the evidence.
+\textbf{Question.} Does a quantum kernel, or a variational quantum classifier (VQC), on 10 simulated qubits learn anything on a real classification task that a tuned classical model does not? If not, why not? We answer with five experiments. Each one tests hypotheses written down before its result and includes a classical control, adding the error bars and significance tests that earlier QSVM-versus-classical comparisons lacked~\cite{durch2023}.
+
+Table~\ref{tab:overview} gives each question and its answer; Section~4 gives the evidence. Throughout, the score is ROC-AUC (1 is perfect, 0.5 is chance), and $\D$ is a paired difference in ROC-AUC between two models with its 90\% confidence interval in brackets.
 
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
-\caption{The study at a glance. $\D$ is ROC-AUC difference with 90\% corrected CI over 15 paired folds.}\label{tab:overview}
+\caption{The study at a glance.}\label{tab:overview}
 \begin{tabular}{p{0.07\textwidth}p{0.38\textwidth}p{0.49\textwidth}}\toprule
  & Question & Answer \\\midrule
-E1 & Does the tuned 10-qubit kernel beat a tuned RBF SVM? & No. Equivalent: $\D$ @E1D@. The VQC trails by 0.125. \\
-E2 & Do entanglement, encoding or kernel type matter once the scale is tuned? & No. All 10-qubit variants within 0.01; classical Gaussian controls match the quantum kernels. \\
-E3 & Does concentration with width explain the default-scale failure? & No. The default ZZ kernel already loses 0.13 at 2 qubits; the cause is bandwidth. \\
-E4 & Do finite shots or a trained embedding change the picture? & Shots cost about 0.03 at 1000; training gives no gain; the projected kernel needs 133$\times$ fewer circuits. \\
-E6 & Do quantum Gram matrices cluster the classes? & Uninformative: ARI $\approx 0$ for every kernel, classical included. \\
-Re-split & Does a re-partition (seed 2029) of the same rows flip a conclusion? & No: 0 of 20 comparisons. \\\bottomrule
+E1 & Does the best 10-qubit kernel beat a tuned RBF SVM? & No. They are equivalent: $\D$ @E1D@. The VQC trails by 0.125. \\
+E2 & Do entanglement, encoding or kernel type matter once the input scale is tuned? & No. All 10-qubit variants lie within 0.01; classical Gaussian controls match the quantum kernels. \\
+E3 & Does concentration in wider circuits explain why the default kernel fails? & No. The default ZZ kernel already loses 0.13 at 2 qubits; the cause is its bandwidth. \\
+E4 & Do finite shots or a trained embedding change the picture? & Shots cost about 0.03 at 1000 per circuit; training gives no gain; the projected kernel needs 133$\times$ fewer circuits. \\
+E6 & Do quantum kernel matrices separate the classes without labels? & Uninformative: no kernel, classical or quantum, clusters the classes. \\
+Re-split & Does re-partitioning the same rows (seed 2029) flip a conclusion? & No: 0 of 20 comparisons changed. \\\bottomrule
 \end{tabular}\end{table}
 
 \section{Dataset and approach}
-\textbf{Data.} MAGIC Gamma Telescope (UCI 159) \cite{bock2004}, obtained through PMLB \cite{pmlb} at a pinned commit and SHA-256 checked on every load: 19{,}020 simulated air-shower images, 10 numeric features, gamma (signal) vs hadron. Chosen from seven screened datasets with the team member's input (score 93 vs 81 for SAheart and 70 for Phoneme): its 10 features map onto 10 qubits with no reduction, allowing a width sweep from 2 to 10, and it showed the largest pre-registered quantum-vs-classical gap ($t=-5.31$). Experiments use one fixed sample of 1000 rows (seed 2026), disjoint from the 1000 rows used to choose the dataset.
+\textbf{Data.} The MAGIC Gamma Telescope data (UCI 159)~\cite{bock2004}, obtained through PMLB~\cite{pmlb} with a hash check on every load, holds 19{,}020 simulated air-shower images described by 10 numeric features; the task is to separate gamma rays (signal) from hadron background. We chose it from seven screened datasets, with the team member's input, because its 10 features map onto 10 qubits with nothing compressed away, which also allows a width sweep from 2 to 10 qubits, and because it showed the largest quantum-versus-classical gap in a pre-registered screen (score 93 against 81 for SAheart and 70 for Phoneme; $t=-5.31$). All experiments use one fixed sample of 1000 rows (seed 2026), kept apart from the 1000 rows used to choose the dataset.
 
-\textbf{Protocol.} 5-fold stratified cross-validation repeated with seeds 2026--2028 gives 15 paired outer folds, identical for every model. Hyperparameters are tuned on training rows only (inner 5-fold, ROC-AUC). Preprocessing (median impute, quantile transform, rescale to $[0,\pi]$) is fitted on training rows only. A parameter at its grid edge in more than half the folds triggers one recorded grid shift.
-
-\textbf{Statistics.} Differences are paired by fold, with 90\% Nadeau--Bengio corrected CIs \cite{nadeau2003}. ``Equivalent'' means the whole interval lies inside $\pm0.02$ AUC; this margin was set after a pilot (disclosed in \texttt{PREDICTIONS.md}), so we also report the smallest margin the data support. Partial AUC (FPR $\le 0.1$) covers the low-false-alarm region.
+\textbf{Protocol.} The rules below apply to every model.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \emph{Same splits.} 5-fold stratified cross-validation repeated with seeds 2026--2028 gives 15 outer folds, identical for every model, so differences are paired fold by fold.
+\item \emph{Tuning inside training only.} Hyperparameters, including each quantum kernel's input scale, are chosen by an inner 5-fold cross-validation on the training rows. Preprocessing (median imputation, quantile transform, rescaling to $[0,\pi]$) is also fitted on training rows only. A parameter chosen at the edge of its grid in more than half the folds triggers one recorded grid shift.
+\item \emph{Statistics.} Folds share training rows, so a plain $t$-test is overconfident; we use 90\% Nadeau--Bengio corrected intervals~\cite{nadeau2003}. Two models are called \emph{equivalent} when the whole interval lies inside $\pm0.02$ AUC. That margin was set after a pilot, so we also report the smallest margin the data support. Partial AUC (false-positive rate $\le 0.1$) covers the low-false-alarm region a telescope cares about.
+\item \emph{Predictions first.} 74 predictions were written, each before its result, and are scored as written, wrong ones included.
+\end{itemize}
 
 \section{Models}
-\textbf{Quantum kernels} (PennyLane, exact statevector unless shots are stated). Encodings: ZZ feature map \cite{havlicek2019} (2 repetitions, linear CNOT chain); a Heisenberg-ring Hamiltonian encoding with 3 Trotter layers \cite{bowles2024}; angle (RY); amplitude \cite{schuld2017}. Kernels: fidelity $K=|\langle\psi(x)|\psi(x')\rangle|^2$, and projected, a Gaussian on the 30 single-qubit Pauli expectations \cite{huang2021}. Each kernel has a tuned input scale ($s$ or $t$) and feeds a standard SVM. All code is our own (method sources cited; libraries in~\cite{tools}). \textbf{VQC:} RY encoding, 2 layers of rotations and CNOTs, readout from every qubit, Adam, 5 epochs, 71 parameters, one fixed setting. \textbf{Classical:} tuned RBF SVM, logistic regression and $k$-NN, plus two control kernels that test whether a quantum kernel is a classical Gaussian (Section~\ref{sec:e2}).
+\textbf{From circuit to classifier.} A circuit $U(x)$ writes a data point $x$ into a 10-qubit state $|\psi(x)\rangle$. A \emph{kernel} turns two such states into one similarity number, and a standard support vector machine (SVM) is trained on the matrix of these numbers, never on the qubits themselves. We use two kernels. The \emph{fidelity} kernel $K(x,x')=|\langle\psi(x)|\psi(x')\rangle|^2$ is the probability of reading all zeros after running $U(x)$ and then $U(x')^\dagger$; it needs one circuit for every pair of points, $N(N-1)/2$ for $N$ training points. The \emph{projected} kernel~\cite{huang2021} measures $\langle X\rangle$, $\langle Y\rangle$ and $\langle Z\rangle$ on each qubit, 30 numbers per point, and applies an ordinary Gaussian kernel to them; it needs only $3N$ circuits.
+
+\textbf{Encodings.} The ZZ feature map~\cite{havlicek2019} (two repetitions, a linear chain of entangling gates) multiplies pairs of features. The Heisenberg-ring encoding~\cite{bowles2024} (three layers) couples neighbouring qubits in a ring; since $XX+YY+ZZ = 2\,\mathrm{SWAP}-I$, each of its data gates equals, up to a global phase, $\cos(2\theta)I - i\sin(2\theta)\,\mathrm{SWAP}$ with $\theta=(t/3)x_j$, so each feature sets how strongly two neighbouring qubits swap their states. Angle encoding rotates each qubit by one feature, and amplitude encoding~\cite{schuld2017} stores the data in the amplitudes of 4 qubits. Each encoding multiplies its inputs by a scale ($s$ or $t$) that is tuned like the RBF bandwidth $\gamma$. The headline model, \emph{heis-proj}, is the Heisenberg encoding with the projected kernel, chosen on the development rows before the experiments.
+
+\textbf{Other models.} The VQC uses angle encoding, two layers of rotations and entangling gates, readout from every qubit and 71 trained parameters (Adam, 5 epochs, one fixed setting). The classical models are a tuned RBF SVM, logistic regression and $k$-nearest neighbours. All code is our own (PennyLane 0.45.1, scikit-learn 1.9.1, NumPy, SciPy, pandas); method sources are cited.
 
 \section{Results}
-\subsection{E1: headline comparison}
+\subsection{E1: the best quantum kernel ties a tuned RBF SVM}
 @E1TEXT@
 
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
-\caption{E1 on 15 paired outer folds. sd is over folds; $p$ is the corrected resampled $t$-test \cite{nadeau2003}. Only heis-proj vs RBF is the pre-registered headline test; the other rows are reference rows and their $p$-values are descriptive.}\label{tab:e1}
+\caption{E1 on 15 paired outer folds. sd is over folds; $p$ is the corrected resampled $t$-test~\cite{nadeau2003}. Only heis-proj versus RBF is the pre-registered headline test; the other rows are for reference and their $p$-values are descriptive.}\label{tab:e1}
 \begin{tabular}{lccccc}\toprule
 Model & ROC-AUC mean $\pm$ sd & pAUC$_{\mathrm{FPR}\le0.1}$ & Bal.\ acc. & $\D$ AUC vs RBF [90\% CI] & $p$ \\\midrule
 @TABLE@
 \bottomrule\end{tabular}\end{table}
-\begin{figure}[H]\centering
-\includegraphics[width=0.56\textwidth]{../figures/e1_auc_paired.png}
-\caption{E1. Left: ROC-AUC per outer fold; lines join the same fold. Right: mean ROC in the low-FPR region (shaded: the pAUC window).}\label{fig:e1}
-\end{figure}
 
-\subsection{E2 and controls: tuned quantum kernels match classical Gaussian controls}\label{sec:e2}
+\subsection{E2: tuned quantum kernels match classical Gaussian controls}\label{sec:e2}
 @E2TEXT@
 
-\begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
-\caption{E2 ablations at tuned scale, 10 qubits, 15 paired folds. $\D$ vs tuned RBF with 90\% corrected CI; off-diag.\ is the mean off-diagonal Gram entry; depth and two-qubit gates per state preparation (\texttt{qml.specs}); circuits per training Gram for $N$ training rows.}\label{tab:e2}
+\begin{table}[!htb]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{E2: every encoding at tuned scale, 10 qubits unless stated, 15 paired folds. Off-diag.\ is the mean off-diagonal entry of the kernel matrix (near 0 or near 1 means it carries little information). Gate counts are per state preparation; Circuits is the count for one training kernel matrix with $N$ rows.}\label{tab:e2}
 \begin{tabular}{lccccccc}\toprule
 Encoding and kernel & AUC & $\D$ vs RBF [90\% CI] & Off-diag. & Qubits & Depth & 2q gates & Circuits \\\midrule
 @T2@
 \bottomrule\end{tabular}\end{table}
 
-\subsection{E3: default scale, not width, breaks the ZZ kernel}
+\subsection{E3: bandwidth, not concentration, breaks the default kernel}
 @E3TEXT@
 
-\begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
-\footnotesize\caption{E3 width sweep (first $n$ features, 15 paired folds). $\D$ is quantum minus tuned RBF on the same features; off-diagonal means of the ZZ Gram at $s=1$ and at the selected $s$. heis-proj needs $n\ge 3$ (ring).}\label{tab:e3}
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{E3: width sweep on the first $n$ features, 15 paired folds. $\D$ is the quantum kernel minus a tuned RBF on the same features. Last column: mean off-diagonal ZZ kernel entry at $s=1$ and at the tuned $s$. heis-proj needs 3 qubits to form a ring.}\label{tab:e3}
 \begin{tabular}{cccccc}\toprule
-$n$ & RBF AUC & ZZ $s{=}1$: $\D$ [90\% CI] & ZZ tuned: $\D$ [90\% CI] & heis-proj: $\D$ [90\% CI] & Off-diag.\ $s{=}1$ / tuned \\\midrule
+$n$ & RBF AUC & ZZ, $s{=}1$: $\D$ [90\% CI] & ZZ tuned: $\D$ [90\% CI] & heis-proj: $\D$ [90\% CI] & Off-diag.\ $s{=}1$ / tuned \\\midrule
 @T3@
 \bottomrule\end{tabular}\end{table}
 
-\subsection{E4: shots and a trained embedding}
+\subsection{E4: shots cost accuracy; the projected kernel costs far fewer circuits}
 @E4TEXT@
 \begin{figure}[!tb]\centering
 \begin{minipage}[c]{0.47\textwidth}\centering
 \includegraphics[width=\linewidth]{../figures/e4_shots.png}
-\captionof{figure}{ROC-AUC against shots per circuit (left) and total shots for the training Gram matrix (right), 15 folds. Dashed: exact RBF; dotted: each kernel's exact AUC; error bars $\pm1$ s.e. over folds.}\label{fig:shots}
+\captionof{figure}{ROC-AUC against shots per circuit (left) and total shots for one training kernel matrix (right), 15 folds. Dashed: exact RBF; dotted: each kernel's exact AUC; error bars $\pm1$ s.e. over folds.}\label{fig:shots}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.5\textwidth}\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\captionof{table}{E4 shots, 10 qubits, 15 paired folds, each arm tuned under its own noise. $\D$ vs the same kernel's exact version; scale is the median selected $s$ or $t$. ``Equal total'' rows match the total shot budget of the other kernel at 1000 shots. Exact AUC: zz-fid @ZZEX@, heis-proj @HPEX@.}\label{tab:e4}
+\captionof{table}{E4: finite shots, 10 qubits, 15 paired folds, each arm tuned under its own noise. $\D$ is against the same kernel computed exactly (zz-fid @ZZEX@, heis-proj @HPEX@). ``Equal total'' rows match the total shot budget of the other kernel at 1000 shots.}\label{tab:e4}
 \begin{tabular}{llccc}\toprule
 Kernel & Shots per circuit & AUC & $\D$ vs own exact [90\% CI] & Scale \\\midrule
 @T4@
@@ -163,15 +169,9 @@ Kernel & Shots per circuit & AUC & $\D$ vs own exact [90\% CI] & Scale \\\midrul
 \end{minipage}
 \end{figure}
 
-\subsection{E6, stability and the prediction record}
+\subsection{E6, robustness and the prediction record}
 @E6TEXT@
 
-\begin{table}[!htb]\centering\small
-\caption{Prediction scoreboard (\texttt{FINDINGS.md} \S4). Blind and pilot-informed sets follow the classification written in \texttt{PREDICTIONS.md} before E1; the other 46 predictions were written mid-study.}\label{tab:score}
-\begin{tabular}{lcccc}\toprule
-Set & Confirmed & Refuted & Inconclusive & Uninformative \\\midrule
-@TS@
-\bottomrule\end{tabular}\end{table}
 
 \section{What we learned}
 @LEARN@
@@ -182,83 +182,106 @@ Set & Confirmed & Refuted & Inconclusive & Uninformative \\\midrule
 @WHO@
 
 \begin{multicols}{2}\begin{thebibliography}{99}
-\bibitem{bock2004} R.\,K.~Bock et al., Methods for multidimensional event classification, \emph{Nucl.\ Instr.\ Meth.\ A} 516, 511--528 (2004).
+\bibitem{bock2004} R.\,K.~Bock et al., \emph{Nucl.\ Instr.\ Meth.\ A} 516, 511--528 (2004).
 \bibitem{pmlb} J.\,D.~Romano et al., PMLB v1.0, \emph{Bioinformatics} 38, 878--880 (2021).
 \bibitem{havlicek2019} V.~Havl\'{i}\v{c}ek et al., \emph{Nature} 567, 209--212 (2019).
-\bibitem{huang2021} H.-Y.~Huang et al., Power of data in quantum machine learning, \emph{Nat.\ Commun.} 12, 2631 (2021).
+\bibitem{huang2021} H.-Y.~Huang et al., \emph{Nat.\ Commun.} 12, 2631 (2021).
 \bibitem{bowles2024} J.~Bowles, S.~Ahmed, M.~Schuld, arXiv:2403.07059 (2024).
 \bibitem{yu2026} Yu et al., arXiv:2607.01197 (2026).
 \bibitem{hubregtsen2021} T.~Hubregtsen et al., arXiv:2105.02276 (2021).
 \bibitem{schuld2017} M.~Schuld, M.~Fingerhuth, F.~Petruccione, \emph{EPL} 119, 60002 (2017).
-\bibitem{nadeau2003} C.~Nadeau, Y.~Bengio, Inference for the generalization error, \emph{Mach.\ Learn.} 52, 239--281 (2003).
-\bibitem{durch2023} Team Durchmusterung, QHack 2023 NVIDIA Challenge, 2nd place: QSVM vs classical baselines (2023).
-\bibitem{tools} Tools: PennyLane 0.45.1 (V.~Bergholm et al., arXiv:1811.04968); scikit-learn 1.9.1 (F.~Pedregosa et al., \emph{JMLR} 12, 2011); NumPy, SciPy, pandas.
+\bibitem{nadeau2003} C.~Nadeau, Y.~Bengio, \emph{Mach.\ Learn.} 52, 239--281 (2003).
+\bibitem{durch2023} Team Durchmusterung, QHack 2023, 2nd place.
 \end{thebibliography}\end{multicols}
 \end{document}
 """
 
 E1D = ci("e1.d.heisproj_vs_rbf")
 E1TEXT = (
-    f"Table~\\ref{{tab:e1}} and Fig.~\\ref{{fig:e1}}. The Heisenberg projected kernel (heis-proj) differs from RBF by {E1D}, which is equivalent at the $\\pm0.02$ margin "
-    f"and at any margin down to $\\pm0.015$. It is not better where false alarms are rare: pAUC $\\D$ {ci('e1.d.pauc_heisproj_vs_rbf')}; "
-    f"TPR at FPR 0.05 is {v('e1.tpr05.rbf'):.3f} for RBF and {v('e1.tpr05.heisproj'):.3f} for heis-proj, which tests the false-positive "
-    f"claim of Yu et al.~\\cite{{yu2026}}. Two caveats bear on the estimate. The scale $t$ sat at the bottom grid edge in all 15 folds after the "
-    f"one allowed shift, and on the first grid heis-proj was significantly worse ({ci('e1.d.heisproj_grid1_vs_rbf')}). Across two other fixed "
-    f"rotation draws of the encoding, heis-proj moved by {ci('e2.d.heisproj_rot99_vs_default', 3)} and "
-    f"{ci('e2.d.heisproj_rot7_vs_default', 3)} (5 folds each), about the size of the headline CI's half-width. "
-    f"The VQC trails heis-proj by {abs(v('e1.d.vqc_vs_heisproj')):.3f} AUC at one fixed setting; this is descriptive, not budget-matched.")
+    f"Table~\\ref{{tab:e1}} compares the five models on the same 15 folds. heis-proj and the tuned RBF SVM differ "
+    f"by {E1D}: the whole interval lies inside $\\pm0.02$, so the two are equivalent, and the data support that verdict down to a margin "
+    f"of $\\pm0.015$. The quantum kernel is not better where false alarms are rare either. Its partial AUC differs by "
+    f"{ci('e1.d.pauc_heisproj_vs_rbf')}, and at a false-positive rate of 0.05 it detects {v('e1.tpr05.heisproj'):.3f} of gamma "
+    f"events against {v('e1.tpr05.rbf'):.3f} for RBF. This tests, and does not support on MAGIC, the claim of Yu et al.~\\cite{{yu2026}} "
+    f"that quantum kernels reduce false positives. The VQC trails heis-proj by {abs(v('e1.d.vqc_vs_heisproj')):.3f} at one fixed "
+    f"setting; it was not given the kernels' tuning budget, so this gap is descriptive.\n\n"
+    f"\\textbf{{Caveats on the estimate.}} heis-proj's scale $t$ sat at the bottom edge of its grid in all 15 folds after the one allowed "
+    f"shift, so it may be slightly under-tuned; on the first grid it was significantly worse ({ci('e1.d.heisproj_grid1_vs_rbf')}). Two "
+    f"other fixed random rotation draws of the encoding moved its AUC by {ci('e2.d.heisproj_rot99_vs_default', 3)} and "
+    f"{ci('e2.d.heisproj_rot7_vs_default', 3)} (5 folds each), about the size of the headline interval's half-width.")
 E2TEXT = (
-    f"With the scale tuned, no change of entanglement, 10-qubit encoding or kernel type moved AUC by more than 0.01 (point estimates; 4-qubit amplitude is lower); the unentangled "
-    f"ZZ map was slightly ahead, {ci('e2.d.z-only_vs_zzfid')}. Two classical Gaussian kernels match the quantum kernels in AUC "
-    f"(Table~\\ref{{tab:e2}}; per-fold scatter in \\texttt{{figures/controls\\_side\\_by\\_side.png}}). For ZZ, an RBF with the circuit's quantum Fisher metric, computed once from the statevector at the training "
-    f"mean: control minus quantum {ci('ctl.d.fisher_vs_zzfid')}. For the Heisenberg kernel at $t \\le 0.05$, an RBF on a fixed linear "
-    f"projection $Ax$, with $A$ the Jacobian of the circuit's Pauli features: {ci('ctl.d.heislin_vs_heisproj_t005')} at $t=0.05$. At the "
-    f"headline $t=0.1$ the classical control does slightly better ({ci('ctl.d.heislin_vs_heisproj_t01')}). Gram matrices were compared for "
-    f"the angle and ZZ kernels; for the Heisenberg kernel only AUC was compared. The amplitude kernel equals its degree-2 polynomial twin to "
-    f"within 0.00011 AUC per fold. In the VQC, removing entanglement helped ({ci('e2.d.vqcnone_vs_vqc', 3)}, one seed) because the "
-    f"entangled circuit underfits.")
+    f"\\textbf{{Ablations.}} Table~\\ref{{tab:e2}} changes one design choice at a time, each with its own tuned scale. No change of "
+    f"entanglement, 10-qubit encoding or kernel type moves AUC by more than 0.01 (point estimates). Removing the entangling gates never "
+    f"hurt: the unentangled ZZ map was slightly ahead of the entangled one, {ci('e2.d.z-only_vs_zzfid')}, not claimed as significant. The "
+    f"4-qubit amplitude kernel is lower and is exactly a degree-2 polynomial kernel: the two agree to within 0.00011 AUC on every fold."
+    f"\n\n"
+    f"\\textbf{{Classical controls.}} Why does tuning erase every difference? Close to any data point, a fidelity kernel decays like a "
+    f"Gaussian whose shape is set by how fast the quantum state turns as each feature moves. For angle encoding this is exact: "
+    f"$K=\\prod_i\\cos^2(s\\,d_i/2)\\approx\\exp(-s^2\\lVert d\\rVert^2/4)$ for small differences $d=x-x'$, an RBF kernel with "
+    f"$\\gamma=s^2/4$. For the entangled circuits we read that shape once from the circuit and gave it to an ordinary RBF kernel, "
+    f"which then needs no circuit. For ZZ, an RBF with the circuit's quantum Fisher metric matches the quantum kernel: control minus "
+    f"quantum {ci('ctl.d.fisher_vs_zzfid')}. For the Heisenberg kernel at small scale ($t\\le0.05$), an RBF on a fixed linear projection "
+    f"$Ax$, with $A$ the Jacobian of the circuit's 30 Pauli features, matches it: {ci('ctl.d.heislin_vs_heisproj_t005')} at $t=0.05$. "
+    f"At the headline $t=0.1$ the classical control is slightly better ({ci('ctl.d.heislin_vs_heisproj_t01')}). Kernel matrices "
+    f"were compared directly for the angle and ZZ kernels; for the Heisenberg kernel only AUC was compared. In the VQC, removing "
+    f"entanglement helped ({ci('e2.d.vqcnone_vs_vqc', 3)}, one seed): the entangled circuit underfits.")
 E3TEXT = (
-    f"At default scale $s=1$ the ZZ kernel concentrates as width grows: the mean off-diagonal value falls from "
-    f"{v('e3.offdiag.zz-fid_s=1.n2'):.2f} at 2 qubits to {v('e3.offdiag.zz-fid_s=1.n10'):.4f} at 10. Yet the AUC shortfall against RBF "
-    f"is already {abs(v('e3.d.zz-fid_s=1_vs_rbf.n2')):.2f} at 2 qubits, where the kernel is not concentrated. Concentration therefore does "
-    f"not explain the failure: the default kernel is too narrow and its phase wraps around. With the scale tuned, ZZ stays within 0.01 of "
-    f"RBF at every width from 2 to 10 qubits (Table~\\ref{{tab:e3}}).")
+    f"The common explanation for failing quantum kernels is \\emph{{concentration}}: as circuits widen, all kernel values crowd "
+    f"together and the SVM sees almost no structure. At the default scale $s=1$ the ZZ kernel does concentrate (Table~\\ref{{tab:e3}}): "
+    f"its mean off-diagonal value falls from {v('e3.offdiag.zz-fid_s=1.n2'):.2f} at 2 qubits to {v('e3.offdiag.zz-fid_s=1.n10'):.4f} at 10. "
+    f"But it already loses {abs(v('e3.d.zz-fid_s=1_vs_rbf.n2')):.2f} AUC at 2 qubits, where it is not concentrated, so concentration "
+    f"cannot be the cause. The cause is bandwidth: at $s=1$ the pair phase $2(\\pi-x_p)(\\pi-x_q)$ reaches $2\\pi^2$ on inputs in "
+    f"$[0,\\pi]$, so similarity wraps around and the kernel is far too narrow. With $s$ tuned, ZZ stays within 0.01 of RBF at every "
+    f"width from 2 to 10 qubits.")
 E4TEXT = (
-    f"Tuned under shot noise and compared with its own exact version, the ZZ fidelity kernel changes by {ci('e4.zz-fid.1000.d_exact', 3)} "
-    f"AUC at 1000 shots and heis-proj by {ci('e4.heis-proj.1000.d_exact', 3)} (Fig.~\\ref{{fig:shots}}; Table~\\ref{{tab:e4}}). In a post-hoc check, only about "
-    f"16 of 800 Gram eigen-directions rise above the 1000-shot noise, so tuning retreats to a coarser kernel. Among quantum kernels, the "
-    f"projected design needs about 133 times fewer training circuits than compute-uncompute fidelity estimation and is 0.03 to 0.04 AUC "
-    f"better at equal total shots (simulated, independent Pauli estimates). Exact RBF needs no shots and beats both. Training the ZZ "
-    f"embedding by kernel-target alignment~\\cite{{hubregtsen2021}} raised alignment from {v('e4.trained.align_before'):.4f} to {v('e4.trained.align_after'):.4f} "
-    f"but changed AUC by {ci('e4.trained.d_fixed')} (5 folds, 30 steps).")
+    f"On hardware, each kernel value is estimated from a finite number of measurement shots. Tuned under that noise and compared with "
+    f"its own exact version (Table~\\ref{{tab:e4}}, Fig.~\\ref{{fig:shots}}), the ZZ fidelity kernel loses "
+    f"{ci('e4.zz-fid.1000.d_exact', 3)} AUC at 1000 shots per circuit and heis-proj loses {ci('e4.heis-proj.1000.d_exact', 3)}. A "
+    f"post-hoc check shows why: at 1000 shots only about 16 of the 800 directions of the kernel matrix rise above the noise, so tuning "
+    f"retreats to a coarser kernel.\n\n"
+    f"\\textbf{{Cost.}} One training kernel matrix for $N=800$ rows needs 319{{,}}600 fidelity circuits but only 2{{,}}400 projected "
+    f"circuits, about 133 times fewer. At equal total shots the projected kernel is 0.03 to 0.04 AUC better (simulated, assuming "
+    f"independent Pauli estimates). This gain holds only among quantum kernels: exact RBF needs no shots and beats both.\n\n"
+    f"\\textbf{{A trained embedding.}} Training the rotation angles of the ZZ map to maximise kernel-target alignment~"
+    f"\\cite{{hubregtsen2021}} raised alignment from {v('e4.trained.align_before'):.4f} to {v('e4.trained.align_after'):.4f} but "
+    f"changed AUC by only {ci('e4.trained.d_fixed')} (5 folds, 30 steps).")
 E6TEXT = (
-    "Spectral clustering on the Gram matrix separated no class with any kernel (ARI $\\approx 0$, $k$-means too), so E6 is uninformative "
-    "on MAGIC. A re-partition of the same rows with seed 2029 changed no conclusion (0 of 20, criteria fixed before the run). Table~\\ref{tab:score} "
-    "scores all 74 pre-registered predictions; a \\emph{within} $\\pm X$ claim counts as confirmed only if its whole CI lies inside $\\pm X$.")
+    "\\textbf{E6.} Spectral clustering on each kernel matrix gave an adjusted Rand index near 0 for every kernel, quantum or classical, "
+    "and for $k$-means: on MAGIC the classes do not form clusters, so this experiment is uninformative. \\textbf{Re-split.} Before "
+    "freezing the results we re-partitioned the same 1000 rows with a new seed (2029, 5 folds); 0 of 20 conclusions changed under "
+    "criteria fixed beforehand. This guards against a lucky split but does not replicate on new rows. \\textbf{Predictions.} Of the 74 "
+    "predictions, scored strictly (a ``within $\\pm X$'' claim counts only if its whole interval lies inside $\\pm X$), 36 were "
+    "confirmed, 21 refuted, 13 inconclusive and 4 uninformative (45, 21, 4 and 4 under a looser point-estimate rule). Predictions "
+    "classified as blind before E1 were confirmed less often (8 of 19) than those already informed by pilot data (6 of 9).")
 LEARN = (
-    "\\textbf{Why quantum did not win.} At the tuned scale, the quantum kernels are matched by classical Gaussians with a circuit-set "
-    "metric, so they can only tie a tuned RBF. Bandwidth decided accuracy: entanglement improved no kernel (all within 0.01, the "
-    "unentangled map slightly ahead) and slowed VQC training. The one design gain, the projected kernel's cost, holds only among "
-    "quantum kernels; exact RBF needs no shots.\n\n"
-    "\\textbf{Limitations.} One dataset and 1000 rows, with no replication on new rows; simulation only, with no gate noise; several "
-    "small-bandwidth results are bounded by a grid edge rather than optimised; with a few dozen 90\\% intervals, some exclude 0 by "
-    "chance; the VQC and trained kernel are under-sized arms. Nothing here speaks for larger data, real hardware or other circuit families.")
+    "\\begin{itemize}\\setlength{\\itemsep}{2pt}\\setlength{\\parskip}{0pt}\n"
+    "\\item \\textbf{Where quantum helps:} not in accuracy. Among quantum kernels, the projected design needs about 133 times fewer "
+    "training circuits than the fidelity kernel and does better at equal total shots; exact RBF still needs none.\n"
+    "\\item \\textbf{Where it struggles:} at the default input scale (ZZ at $s=1$ is 0.168 below tuned ZZ) and under finite shots "
+    "(about 0.03 at 1000 shots per circuit). A small VQC at one fixed setting is 0.12 behind.\n"
+    "\\item \\textbf{Why:} at the tuned scale each quantum kernel is matched by a classical Gaussian kernel whose shape is read from the "
+    "circuit. Bandwidth decided accuracy; entanglement improved no kernel and slowed VQC training.\n"
+    "\\item \\textbf{Limits:} one dataset and 1000 rows, with no replication on new rows; simulation only, with no gate noise; some "
+    "small-scale results are bounded by a grid edge; with a few dozen 90\\% intervals, some exclude 0 by chance; the VQC and the "
+    "trained kernel are small arms. Nothing here speaks for larger data, real hardware or other circuit families.\n"
+    "\\end{itemize}")
 AI = (
-    "Two AI systems were used, both Claude (Anthropic). \\textbf{Build agent:} Claude (Opus 5.5 and Sonnet 5.5 during the build) in an "
-    "agentic coding environment, under a written step protocol (\\texttt{inputs/QHORIZON\\_AGENT\\_KIT\\_v3.md}). It wrote all code, ran "
-    "every experiment and drafted every document, including this report. By the protocol's authority rules it made the final build "
-    "decisions; the dataset was a joint decision that waited for the team member's input. \\textbf{Outside reviewer:} Claude in a "
-    "separate conversation. It reviewed every step, proposed controls "
-    "and checks, and wrote predictions scored alongside the agent's. The build agent accepted or declined "
-    "each comment with evidence; all comments and decisions are logged (\\texttt{reviews/}, \\texttt{REVIEWER\\_NOTES.md}, "
-    "\\texttt{DECISIONS.md}).")
+    "Two AI systems were used, both Claude by Anthropic. \\textbf{Build agent:} an AI agent (Claude Opus 5.5 and Sonnet 5.5) working in "
+    "an agentic coding environment under a written step-by-step protocol. It wrote all the code, ran every experiment and drafted "
+    "every document, including this report. Under the protocol it made the final build decisions; the dataset was a joint decision "
+    "that waited for the team member's input. \\textbf{Outside reviewer:} a second AI agent (Claude) in a separate conversation, not a "
+    "human expert. It reviewed every step, proposed controls and checks, and wrote predictions that were scored alongside the build "
+    "agent's. The build agent accepted or declined each comment with evidence, and every comment and decision is logged in the "
+    "project repository. An independent AI audit of a fresh copy of the repository before submission found no blocking problems.")
 WHO = (
-    "\\textbf{Who did what.} Kareem Abdellatif (sole team member, the only human involved): commissioned and approved the build protocol; set the "
-    "direction of the headline comparison (one classical and one 10-qubit model); supplied the Bowles et al.~\\cite{bowles2024} and Yu et al.~\\cite{yu2026} papers that shaped the headline-model choice "
-    "and the false-positive test; gave the dataset input; relayed the outside reviews; ran the setup and timing on the judging laptop; "
-    "approves the final claims and wording and presents the work.")
+    "\\textbf{Who did what.} Kareem Abdellatif, the sole team member and only human involved, commissioned and approved the "
+    "build protocol, set the direction of the headline comparison (one classical and one 10-qubit model), supplied the papers that shaped the headline model and the "
+    "false-positive test~\\cite{bowles2024,yu2026}, gave the "
+    "dataset input, relayed the reviews between the two agents, ran the setup and timing on the judging laptop, approves the final "
+    "claims and wording, and presents the work.")
 
 def latex_to_plain(s):
+    s = re.sub(r"\\fontsize\{[^}]*\}\{[^}]*\}", "", s)
     s = re.sub(r"\\(ref|cite|label)\{[^}]*\}", "", s); s = re.sub(r"\\textbf\{([^}]*)\}", r"\1", s)
     s = re.sub(r"\\texttt\{([^}]*)\}", r"\1", s); s = s.replace("\\_", "_").replace("\\%", "%")
     s = re.sub(r"\\includegraphics\[[^]]*\]\{[^}]*\}", "", s)

@@ -1,38 +1,60 @@
-# Step 14: slides, spoken script and Q&A
+# Spoken script and Q&A (final deck: 12 talk slides + 10 backup slides)
 
-Deck: Claude Slides artifact “Do quantum kernels beat a tuned classical kernel? (Q//Horizon 2026)” (link in chat; export to PowerPoint or PDF from Share › Export). Speaker on every slide: Kareem Abdellatif (sole team member). Script = the speaker notes, copied here.
+Deck: Claude Slides artifact (export to PowerPoint or PDF from Share › Export); a PDF copy is in the submission folder. Speaker: Kareem Abdellatif.
 
-**Length:** 579 words, 4.14 min at 140 words per minute (limit 4:45). Rehearse aloud with a timer; the times below are targets.
+**Length:** 538 words, 3.8 min at 140 words per minute; with slide changes and pauses, about 4:30 (limit 5:00). The times in brackets are targets. Rehearse aloud with a timer.
+
+**Thread:** slides 7 to 10 run as a short case file: the result is a tie, and three suspects (a classical twin, circuit width, entanglement and shots) are checked in turn. Slide 12 gives the verdict.
 
 ## Script
 
-### (0:00–0:30) I Question and answer (59 words)
+### Slide 1 (0:00–0:15): Do quantum kernels beat a tuned classical kernel? — 36 words
 
-I asked one question: on a real problem, does a quantum kernel learn anything a well-tuned classical model does not? The answer is no, it ties, and the rest of this talk shows why. Three numbers: a difference of minus 0.004 AUC, two classical kernels that match the quantum ones, and one real design gain, 133 times fewer circuits.
+Quantum machine learning promises a lot. I asked one narrow, testable question: on real data, does a quantum kernel learn anything that a well-tuned classical model misses? First, three ideas you need, in under a minute.
 
-### (0:30–1:05) T Why this dataset (71 words)
+### Slide 2 (0:15–0:40): A qubit is a direction, and a feature can set it — 45 words
 
-The data is MAGIC, a telescope that must tell gamma-ray showers from cosmic-ray background. It has ten features, which fit ten qubits exactly, so no compression is needed and I can sweep width from two to ten qubits. Out of seven screened datasets it showed the largest quantum-versus-classical gap, so there was something to explain. And the rows I test on never touched the rows I used to choose the dataset.
+A qubit is a direction on this sphere. Reading it gives zero with probability cos squared of half the angle. Angle encoding writes a data feature into that angle with one rotation. MAGIC has ten features, so ten qubits, one per feature. Nothing is compressed.
 
-### (1:05–1:55) H How the quantum model works (112 words)
+### Slide 3 (0:40–1:05): Two gates make entanglement — 53 words
 
-Here is the quantum model in plain terms. Each pair of neighbouring qubits on a ring gets a gate whose angle is one feature. Because XX plus YY plus ZZ equals two SWAP minus the identity, that gate is a partial swap: a feature of zero does nothing, a larger feature swaps the two qubits’ states more. After three layers I measure X, Y and Z on every qubit, which gives 30 numbers per data point, and put a Gaussian kernel and a standard SVM on top. That is the projected kernel. The other kind, a fidelity kernel, compares two quantum states directly and needs a circuit for every pair of points.
+Two gates make entanglement: a Hadamard, then a controlled-NOT. The result cannot be written as two separate qubits. The ZZ feature map uses exactly this trick: the RZ gate in the middle is the only place where two features meet. If quantum kernels have an edge, it should come from steps like this.
 
-### (1:55–2:35) T Fair comparison (87 words)
+### Slide 4 (1:05–1:35): Circuit = feature map, overlap = kernel — 58 words
 
-To make the comparison fair, every model sees the same fifteen train–test splits, and all tuning happens inside the training rows, including the scaling. I report each difference with a corrected confidence interval that accounts for overlapping training sets, and I call two models equivalent only if the whole interval sits within plus or minus 0.02 AUC. I wrote 74 predictions, each before its result, and kept the wrong ones. And I built classical control kernels to test whether each quantum kernel is just a Gaussian in disguise.
+To use a circuit for learning, run it on one point, undo it for another, and measure. The chance of reading all zeros is their similarity: the kernel. A fidelity kernel needs one circuit per pair of points. A projected kernel measures thirty numbers per point and compares them classically. Either way, a standard SVM does the learning.
 
-### (2:35–3:20) T Key numbers, both models (86 words)
+### Slide 5 (1:35–2:00): Each feature sets how much two neighbours swap — 48 words
 
-The key numbers. The tuned RBF scores 0.908 ROC-AUC. The ten-qubit Heisenberg kernel scores 0.904. The difference is minus 0.004, and its interval runs from minus 0.015 to plus 0.006, so the two are equivalent. It is not better where false alarms are rare either. The variational classifier is 0.12 behind at the one setting I could afford. Two caveats I report rather than hide: the quantum scale hit the edge of its grid, and changing the random rotations moved its score by up to 0.012.
+Our headline model uses a Heisenberg ring. Because XX plus YY plus ZZ equals two SWAP minus the identity, each data gate is a partial swap: a feature of zero leaves two neighbours alone, a larger feature swaps them more. We read it out with the projected kernel.
 
-### (3:20–4:10) W Why quantum did not win (93 words)
+### Slide 6 (2:00–2:25): MAGIC: 10 features on 10 qubits, none dropped — 47 words
 
-Why didn’t quantum win? Because at the scale tuning picks, each quantum kernel is matched by a classical Gaussian kernel. Two classical kernels, whose metric I read once from the circuit, match the quantum ones on average within a thousandth. Entanglement and encoding changed nothing once the scale was tuned. Quantum kernels did struggle twice: at their default scale, minus 0.17, and under finite measurement shots, about minus 0.03. The one real design gain is cost: the projected kernel needs 133 times fewer circuits than a fidelity kernel, but exact RBF needs none.
+The data is MAGIC: telescope images of gamma rays against cosmic-ray background, ten features for ten qubits. To keep it fair, every model sees the same fifteen splits, all tuning stays inside the training rows, and the quantum input scale gets tuned just like the RBF bandwidth.
 
-### (4:10–4:45) S Honest conclusion and credits (71 words)
+### Slide 7 (2:25–2:55): The best quantum kernel ties a tuned RBF SVM — 43 words
 
-So, honestly: on this data, a ten-qubit quantum kernel ties a tuned classical kernel, and the controls show why: at the tuned scale it is a Gaussian kernel. Its real weaknesses are scale and shot noise, and its one strength is cost among quantum kernels. This is one dataset, simulated. I built it with an AI agent and an AI reviewer, and every decision is logged in the repository. Thank you.
+The result: the ten-qubit kernel scores 0.904, the tuned RBF 0.908. The difference, minus 0.004, sits well inside our equivalence band. It is not better at low false-alarm rates either, and the variational classifier trails by 0.12. So why a tie? Three suspects.
+
+### Slide 8 (2:55–3:30): Each quantum kernel has a classical twin — 49 words
+
+Suspect one: maybe the quantum kernel is a classical kernel in disguise. Near any point it decays like a Gaussian shaped by the circuit. We measured that shape once, gave it to an ordinary RBF, and the twin matched the quantum kernel to within a thousandth on average. Guilty.
+
+### Slide 9 (3:30–3:55): Bandwidth, not concentration, broke the default kernel — 49 words
+
+Suspect two: circuit width. The textbook says wider circuits concentrate and fail. But at two qubits the default kernel is not concentrated, and it already loses 0.13. The real culprit is bandwidth: the phase wraps around. Tune the scale, and the gap disappears at every width. Width is cleared.
+
+### Slide 10 (3:55–4:20): Entanglement bought nothing; shots cost accuracy — 46 words
+
+Suspects three and four. Entanglement: the kernel with zero entangling gates scored highest, and in the variational classifier removing entanglement helped. Shots: real hardware estimates each entry from samples, which costs about 0.03. One genuine gain: the projected kernel needs 133 times fewer circuits than fidelity.
+
+### Slide 11 (4:20–4:35): 74 predictions, each written before its result — 31 words
+
+Can you trust this? I wrote 74 predictions before the results and kept the wrong ones: 21 were refuted. A re-split flipped none of 20 conclusions. The limits: one dataset, simulated.
+
+### Slide 12 (4:35–4:50): Not on this data. Tuned quantum kernels tie a tuned RBF because, at that scale, they behave as Gaussian kernels. — 33 words
+
+The verdict: not on this data. At the scale that tuning picks, quantum kernels behave like Gaussian kernels, so they tie. Bandwidth decided accuracy, not entanglement. Thank you; I'm happy to take questions.
 
 ## Likely judge questions (short, accurate answers)
 
@@ -47,7 +69,7 @@ So, honestly: on this data, a ten-qubit quantum kernel ties a tuned classical ke
 9. **Why not more than 10 qubits, or 11 as in Bowles?** The competition caps us at 10. The ring coupling keeps all 10 features, so nothing is dropped.
 10. **Would more qubits help?** Our width sweep (2 to 10) shows no trend in the tuned gap; at default scale the ZZ kernel concentrates further with width (mean off-diagonal 0.30 at 2 qubits, 0.0018 at 10), which needs more shots.
 11. **Why not the starter Qiskit code, HHL or QBoost?** The starter notebooks use Qiskit 0.x and Aqua, whose imports fail on current Qiskit; porting adds nothing to a kernel study. HHL and QPE need deep, many-qubit circuits beyond 10 qubits; annealing methods are out of scope. We used the starter ideas (kernel framing, Born-rule shot model, gate counts, hybrid loop, similarity-graph clustering).
-12. **How did you use AI?** A build agent (Claude) wrote the code, ran experiments and drafted documents under a written protocol; a second Claude conversation reviewed every step. Every comment and decision is logged in reviews/ and REVIEWER_NOTES.md. I set the direction, supplied the papers, gave the dataset input, ran the laptop checks and approved the final wording.
+12. **How did you use AI?** A build agent (Claude) wrote the code, ran experiments and drafted documents under a written protocol; a second AI agent (Claude), not a human expert, reviewed every step. Every comment and decision is logged in reviews/ and REVIEWER_NOTES.md. I set the direction, supplied the papers, gave the dataset input, ran the laptop checks and approved the final wording.
 13. **Why is the VQC so far behind?** One fixed setting (2 layers, 5 epochs) for budget reasons; the entangled circuit underfits, and removing entanglement improved it by +0.081 (one seed). It is descriptive, not a budget-matched comparison.
 14. **How sure are you about the tie?** The 90% CI is [−0.015, +0.006]. Caveats: the quantum scale sat at its grid edge, and other random rotation draws moved AUC by −0.012 and +0.003. A re-partition with a new seed flipped none of 20 conclusions, but it reused the same rows.
 

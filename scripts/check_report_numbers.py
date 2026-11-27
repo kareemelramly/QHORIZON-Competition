@@ -4,7 +4,7 @@ import glob, json, os, re, sys
 import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 txt = open(os.path.join(ROOT, "report", "report_text.txt"), encoding="utf8").read().split("References")[0]
-corpus = " ".join(open(os.path.join(ROOT, f), encoding="utf8").read() for f in ("FINDINGS.md", "DATASET_SELECTION.md", "README.md", "PROJECT_BRIEF.md"))
+corpus = " ".join(open(os.path.join(ROOT, f), encoding="utf8").read() for f in ("FINDINGS.md", "DATASET_SELECTION.md", "README.md", "PROJECT_BRIEF.md", "requirements.txt"))
 corpus = corpus.replace("−", "-")
 vals = []
 SUMMARY = ["findings_numbers", "e1_summary", "e2_summary", "e3_summary", "e3_concentration", "e4_shots_summary", "e6_summary", "s11_stability"]
