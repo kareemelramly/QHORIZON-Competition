@@ -181,3 +181,10 @@ Trigger: reviewer instruction (one classical model plus one 10-qubit quantum mod
   - **How predictions are scored:** every prediction is scored as written.
   - **Absolute-level predictions are hard to score.** The outside reviewer's VQC range (0.81 to 0.84) was set against development-level numbers (LogReg 0.831 there, 0.875 here). Its relative part ("closer to LogReg than to RBF") is the informative test.
   - **Dev-sample check:** the gap is an unlucky draw (z = −2.9 against 12 pool samples, no feature or class-ratio difference). It is not a systematic difference.
+
+## Revision 4 (2026-11-27 05:27 EET, Step 5 review; appended before E1 and E2 run)
+| ID | Prediction | Made by |
+|---|---|---|
+| H2(h) | E2g: each alternative rotation seed and the column permutation changes heis-proj's AUC by less than the 90% CI half-width (0.013) on the same 5 folds | Agent (moderate) |
+| H1′(d) | Huang geometric difference g_gen(heis-proj vs RBF) is far below √N (≈ 28 at 800 training rows): median over folds < √N/4 ≈ 7, so RBF could match heis-proj on any labels | Agent (low to moderate; no prior value seen) |
+Note: tuned scales are not comparable across encodings: at the same s the H+P(2sx) single-qubit kernel oscillates twice as fast as RY(sx) (cos²(s Δ) vs cos²(s Δ/2)). H3(f) concerns ZZ only.

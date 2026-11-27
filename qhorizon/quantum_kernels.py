@@ -1,1 +1,295 @@
-"""quantum_kernels: implemented in a later step (see steps/). Empty at Step 0."""
+"""Quantum kernels (Step 5). Every circuit is <= 10 qubits (asserted at construction).
+
+Encodings (features already in [0, pi]; s or t is the tuned input scale):
+  angle       RY(s*x_i) per qubit (product state)
+  zonly       reps x [H, P(2 s x_i)]                       (ZZ map with entanglement removed)
+  zz          reps x [H, P(2 s x_i), pairs CNOT-P(phi_ij)-CNOT], phi_ij = 2(pi - s x_i)(pi - s x_j)
+              Havlicek et al. 2019 (arXiv:1804.11326); phi convention as Qiskit's ZZFeatureMap
+              (https://quantum.cloud.ibm.com/docs/api/qiskit/qiskit.circuit.library.zz_feature_map)
+              pair_mode: "full" | "noquad" (drop 2 s^2 x_i x_j) | "fixed" (phi = 2 pi^2, data-independent)
+  amplitude   L2-normalised x padded to 2^n amplitudes (qml.AmplitudeEmbedding); zero vector gets 1e-9
+  heisenberg  fixed random Rot per qubit (seed 2026), then L Trotter layers of
+              exp(-i (t/L) x_j (XX + YY + ZZ)) on ring pairs (j, j+1 mod n)
+              Bowles, Ahmed & Schuld 2024 (arXiv:2403.07059, App. C10) and Huang et al. 2021;
+              adapted from d+1 to d qubits (competition limit 10); n = 2 rejected (degenerate ring)
+  zz + trainable: a Rot layer per qubit per rep with weights W (zero init = fixed ZZ), for E4
+
+Kernels:
+  fidelity    K = |<psi(x)|psi(x')>|^2 from statevectors (exact infinite-shot value of the
+              compute-uncompute circuit U(x')^dag U(x), P(0...0); route="compute_uncompute" is the reference)
+  projected   K = exp(-gamma * sum_k sum_P (tr[P rho_k(x)] - tr[P rho_k(x')])^2), 1-RDM Pauli features,
+              gamma = 1 / (Var(phi) * dim(phi)) from training rows (Huang et al. 2021, Bowles C24)
+Shots: fidelity Binomial(shots, K)/shots per entry (training Gram symmetrised, unit diagonal);
+       projected: each <P> estimated as 2*Binomial(shots, (1+<P>)/2)/shots - 1.
+Depolarizing (global, visibility v): K -> v^2 K + (1 - v^2)/2^n.
+"""
+import numpy as np
+import pennylane as qml
+from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.svm import SVC
+
+MAX_QUBITS = 10
+ROT_SEED = 2026
+ENCODINGS = ("angle", "zonly", "zz", "amplitude", "heisenberg")
+
+
+class FeatureMap:
+    def __init__(self, encoding, n_features, reps=2, entanglement="linear", pair_mode="full",
+                 trotter_layers=3, trainable=False):
+        if encoding not in ENCODINGS:
+            raise ValueError(f"unknown encoding {encoding}")
+        self.encoding, self.d = encoding, int(n_features)
+        self.n = int(np.ceil(np.log2(max(self.d, 2)))) if encoding == "amplitude" else self.d
+        if self.n > MAX_QUBITS:
+            raise ValueError(f"{self.n} qubits exceeds the competition limit of {MAX_QUBITS}")
+        if encoding == "heisenberg" and self.n < 3:
+            raise ValueError("Heisenberg ring needs n >= 3 (n = 2 is degenerate: only x0 + x1 enters)")
+        if encoding == "zz" and entanglement == "none":
+            encoding = self.encoding = "zonly"
+        self.reps, self.entanglement, self.pair_mode = reps, entanglement, pair_mode
+        self.L, self.trainable = trotter_layers, trainable
+        self.wires = list(range(self.n))
+        self.rot = np.random.default_rng(ROT_SEED).uniform(0, 2 * np.pi, (self.n, 3))
+        self.dev = qml.device("default.qubit", wires=self.n)
+
+    # ---- circuit ----
+    def pairs(self):
+        if self.entanglement == "none" or self.n < 2:
+            return []
+        p = [(i, i + 1) for i in range(self.n - 1)]
+        if self.entanglement == "ring" and self.n > 2:
+            p.append((self.n - 1, 0))
+        return p
+
+    def _pair_angle(self, a, b, s):
+        if self.pair_mode == "noquad":
+            return 2 * (np.pi ** 2 - np.pi * s * (a + b))
+        if self.pair_mode == "fixed":
+            return 2 * np.pi ** 2 + 0 * a
+        return 2 * (np.pi - s * a) * (np.pi - s * b)
+
+    def apply(self, x, s, W=None):
+        e = self.encoding
+        if e == "angle":
+            for w in self.wires:
+                qml.RY(s * x[..., w], wires=w)
+        elif e in ("zonly", "zz"):
+            for r in range(self.reps):
+                for w in self.wires:
+                    qml.Hadamard(w)
+                    qml.PhaseShift(2 * s * x[..., w], wires=w)
+                    if self.trainable and W is not None:
+                        qml.Rot(*W[r, w], wires=w)
+                if e == "zz":
+                    for i, j in self.pairs():
+                        qml.CNOT([i, j])
+                        qml.PhaseShift(self._pair_angle(x[..., i], x[..., j], s), wires=j)
+                        qml.CNOT([i, j])
+        elif e == "amplitude":
+            qml.AmplitudeEmbedding(_nonzero(x), wires=self.wires, normalize=True, pad_with=0.0)
+        elif e == "heisenberg":
+            for w in self.wires:
+                qml.Rot(*self.rot[w], wires=w)
+            ring = [(j, (j + 1) % self.n) for j in range(self.n)]
+            for _ in range(self.L):
+                for j, k in ring:
+                    th = 2 * (s / self.L) * x[..., j]       # IsingXX(phi) = exp(-i phi/2 XX)
+                    qml.IsingXX(th, wires=[j, k]); qml.IsingYY(th, wires=[j, k]); qml.IsingZZ(th, wires=[j, k])
+
+    def states(self, X, s, W=None):
+        X = np.atleast_2d(np.asarray(X, float))
+
+        @qml.qnode(self.dev)
+        def c(x):
+            self.apply(x, s, W)
+            return qml.state()
+        return np.asarray(c(X))
+
+    def compute_uncompute(self, x1, x2, s, W=None):
+        """Reference route: P(0...0) of U(x2)^dag U(x1)."""
+        @qml.qnode(self.dev)
+        def c(a, b):
+            self.apply(a, s, W)
+            qml.adjoint(self.apply)(b, s, W)
+            return qml.probs(wires=self.wires)
+        return float(c(np.asarray(x1, float), np.asarray(x2, float))[0])
+
+    def circuit_cost(self, kernel="fidelity", s=1.0):
+        """qubits, depth, gates, two-qubit gates (qml.specs; logical, untranspiled = lower bounds)."""
+        x = np.full(self.d, 0.5)
+        if kernel == "fidelity":
+            @qml.qnode(self.dev)
+            def c(a, b):
+                self.apply(a, s); qml.adjoint(self.apply)(b, s); return qml.probs(wires=self.wires)
+            r = qml.specs(c)(x, x)["resources"]
+        else:
+            @qml.qnode(self.dev)
+            def c(a):
+                self.apply(a, s); return qml.state()
+            r = qml.specs(c)(x)["resources"]
+        return dict(qubits=self.n, depth=r.depth, gates=r.num_gates, two_qubit=int(dict(r.gate_sizes).get(2, 0)),
+                    circuits_per_gram=("N(N-1)/2" if kernel == "fidelity" else "3N (one per Pauli basis)"))
+
+
+def _nonzero(x):
+    x = np.array(x, float)
+    zero = np.linalg.norm(np.atleast_2d(x), axis=-1) == 0
+    if np.any(zero):
+        x = np.atleast_2d(x); x[zero, 0] = 1e-9
+    return x
+
+
+# ---- kernels ----
+def fidelity_gram(Sa, Sb):
+    return np.abs(np.conj(Sa) @ Sb.T) ** 2
+
+
+def pauli_features(S, n):
+    """1-RDM expectations (<X_k>, <Y_k>, <Z_k>) for k = 0..n-1 from statevectors (N, 2^n)."""
+    psi = S.reshape((len(S),) + (2,) * n)
+    out = []
+    for k in range(n):
+        a = np.moveaxis(psi, k + 1, 1).reshape(len(S), 2, -1)
+        rho = np.einsum("nam,nbm->nab", a, a.conj())
+        out += [2 * rho[:, 0, 1].real, -2 * rho[:, 0, 1].imag, (rho[:, 0, 0] - rho[:, 1, 1]).real]
+    return np.stack(out, axis=1)
+
+
+def gamma0(phi_train):
+    return 1.0 / (phi_train.var() * phi_train.shape[1])
+
+
+def projected_gram(Pa, Pb, gamma):
+    d2 = (Pa ** 2).sum(1)[:, None] + (Pb ** 2).sum(1)[None, :] - 2 * Pa @ Pb.T
+    return np.exp(-gamma * np.maximum(d2, 0.0))
+
+
+def shots_fidelity(K, shots, rng, symmetric=True):
+    Kn = rng.binomial(shots, np.clip(K, 0, 1)) / shots
+    if symmetric:
+        Kn = np.triu(Kn, 1); Kn = Kn + Kn.T; np.fill_diagonal(Kn, 1.0)
+    return Kn
+
+
+def shots_pauli(phi, shots, rng):
+    return 2 * rng.binomial(shots, np.clip((1 + phi) / 2, 0, 1)) / shots - 1
+
+
+def depolarize(K, v, n):
+    return v ** 2 * K + (1 - v ** 2) / 2 ** n
+
+
+def min_eig(K):
+    return float(np.linalg.eigvalsh((K + K.T) / 2).min())
+
+
+def clip_psd(K):
+    w, V = np.linalg.eigh((K + K.T) / 2)
+    return (V * np.maximum(w, 0)) @ V.T
+
+
+# ---- estimator ----
+class QuantumKernelSearch(BaseEstimator, ClassifierMixin):
+    """Fidelity or projected quantum-kernel SVM with inner-CV search over (scale, C).
+
+    States for each scale are computed once on the outer-training rows; the inner CV slices
+    that Gram (sklearn handles precomputed kernels). Test rows are compared only with the cached
+    training states (and, for projected, the training gamma). param_grid / best_params_ follow
+    sklearn names so the harness can log edge hits.
+    """
+
+    def __init__(self, encoding="heisenberg", kernel="projected", scale_grid=(0.2, 0.5, 1, 2, 4),
+                 C_grid=(0.1, 1, 10, 100, 1000), reps=2, entanglement="linear", pair_mode="full",
+                 inner_seed=5151, shots=None, shot_seed=0, W=None):
+        self.encoding, self.kernel, self.scale_grid, self.C_grid = encoding, kernel, scale_grid, C_grid
+        self.reps, self.entanglement, self.pair_mode = reps, entanglement, pair_mode
+        self.inner_seed, self.shots, self.shot_seed, self.W = inner_seed, shots, shot_seed, W
+
+    def _fmap(self, d):
+        return FeatureMap(self.encoding, d, reps=self.reps, entanglement=self.entanglement,
+                          pair_mode=self.pair_mode, trainable=self.W is not None)
+
+    def _train_gram(self, S):
+        if self.kernel == "fidelity":
+            K = fidelity_gram(S, S)
+            if self.shots:
+                K = shots_fidelity(K, self.shots, np.random.default_rng(self.shot_seed))
+            return K, None, None
+        P = pauli_features(S, self.fmap_.n)
+        if self.shots:
+            P = shots_pauli(P, self.shots, np.random.default_rng(self.shot_seed))
+        g = gamma0(P)
+        return projected_gram(P, P, g), P, g
+
+    def fit(self, Z, y):
+        Z = np.asarray(Z, float)
+        self.fmap_ = self._fmap(Z.shape[1])
+        self.param_grid = {"scale": list(self.scale_grid), "C": list(self.C_grid)}
+        cv = StratifiedKFold(5, shuffle=True, random_state=self.inner_seed)
+        best = None
+        self.inner_scores_ = {}
+        for s in self.scale_grid:
+            S = self.fmap_.states(Z, s, self.W)
+            K, P, g = self._train_gram(S)
+            Kfit = clip_psd(K) if self.kernel == "fidelity" and self.shots else K
+            gs = GridSearchCV(SVC(kernel="precomputed"), {"C": list(self.C_grid)}, scoring="roc_auc", cv=cv).fit(Kfit, y)
+            for C, sc in zip(gs.cv_results_["param_C"], gs.cv_results_["mean_test_score"]):
+                self.inner_scores_[(s, float(C))] = float(sc)
+            if best is None or gs.best_score_ > best[0]:
+                best = (gs.best_score_, s, gs.best_params_["C"], S, K, Kfit, P, g)
+        _, self.scale_, self.C_, self.S_train_, self.K_train_raw_, self.K_train_, self.P_train_, self.gamma_ = best
+        self.min_eig_train_ = min_eig(self.K_train_raw_)
+        self.best_params_ = {"scale": self.scale_, "C": self.C_}
+        self.svc_ = SVC(kernel="precomputed", C=self.C_).fit(self.K_train_, y)
+        self.classes_ = self.svc_.classes_
+        self.n_params = int(np.sum(self.svc_.n_support_))
+        off = self.K_train_raw_[~np.eye(len(self.K_train_raw_), dtype=bool)]
+        self.offdiag_mean_, self.offdiag_var_ = float(off.mean()), float(off.var())
+        return self
+
+    def test_gram(self, Z):
+        S = self.fmap_.states(np.asarray(Z, float), self.scale_, self.W)
+        if self.kernel == "fidelity":
+            K = fidelity_gram(S, self.S_train_)
+            if self.shots:
+                K = shots_fidelity(K, self.shots, np.random.default_rng(self.shot_seed + 1), symmetric=False)
+            return K
+        P = pauli_features(S, self.fmap_.n)
+        if self.shots:
+            P = shots_pauli(P, self.shots, np.random.default_rng(self.shot_seed + 1))
+        return projected_gram(P, self.P_train_, self.gamma_)
+
+    def decision_function(self, Z):
+        return self.svc_.decision_function(self.test_gram(Z))
+
+    def predict(self, Z):
+        return self.svc_.predict(self.test_gram(Z))
+
+
+# ---- model registry (EXPERIMENT_PLAN.md §0 grids) ----
+C_GRID = (0.1, 1, 10, 100, 1000)
+T_GRID = (0.2, 0.5, 1, 2, 4)
+S_ZZ = (0.003, 0.01, 0.03, 0.1, 0.3)
+S_ANGLE = (0.3, 0.6, 1, 1.5, 2)
+SPECS = {
+    "heis-proj": dict(encoding="heisenberg", kernel="projected", scale_grid=T_GRID),
+    "heis-fid": dict(encoding="heisenberg", kernel="fidelity", scale_grid=T_GRID),
+    "zz-fid": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ),
+    "zz-proj": dict(encoding="zz", kernel="projected", scale_grid=S_ZZ),
+    "zz-ring": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, entanglement="ring"),
+    "z-only": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, entanglement="none"),
+    "zz-noquad": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, pair_mode="noquad"),
+    "zz-fixedpair": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, pair_mode="fixed"),
+    "angle-fid": dict(encoding="angle", kernel="fidelity", scale_grid=S_ANGLE),
+    "prod-proj": dict(encoding="angle", kernel="projected", scale_grid=S_ANGLE),
+    "zz-fid-s1": dict(encoding="zz", kernel="fidelity", scale_grid=(1.0,)),
+    "angle-fid-s1": dict(encoding="angle", kernel="fidelity", scale_grid=(1.0,)),
+    "amplitude-fid": dict(encoding="amplitude", kernel="fidelity", scale_grid=(1.0,),
+                          C_grid=tuple(np.logspace(-2, 4, 25))),
+}
+
+
+def factory(name, **over):
+    kw = dict(SPECS[name]); kw.update(over)
+    return lambda: QuantumKernelSearch(**kw)

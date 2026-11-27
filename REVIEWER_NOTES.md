@@ -208,3 +208,36 @@ No RERUN NEEDED for passed steps.
 Delta: 14 tests pass (98 s). Classical rows rerun with edge logging; numbers unchanged (RBF 0.9079, LogReg 0.8749, KNN 0.8676).
 Impact Check (round 1): EXPERIMENT_PLAN.md §0 (edge rule, threshold metrics). No RERUN NEEDED.
 **Step verdict:** PASS (2026-11-27 05:14). Harness, tests and classical baselines meet the step's criteria; every review point is decided with evidence.
+
+## Step 5: Quantum module
+### Pre-step notes
+(none)
+Built (2026-11-27 05:23): qhorizon/quantum_kernels.py (FeatureMap: angle, zonly, zz with linear/ring/none and pair modes, amplitude, heisenberg, trainable ZZ; fidelity and projected kernels; shot and depolarizing models; QuantumKernelSearch; SPECS registry for E1-E4), qhorizon/vqc.py, tests/test_quantum.py (29 tests), figures/circuit_heisenberg_10q.png, circuit_zz_10q.png, circuit_vqc_10q.png.
+Verification: all 43 tests pass (14 harness/setup + 29 quantum, 123 s). Acceptance timing: a 200-sample × 4-qubit ZZ statevector kernel takes 0.006 s. Circuit cost at 10 qubits: heis-proj 100 gates / 90 two-qubit / depth 91 (one circuit per sample); heis-fid 200 / 180 / 182 and zz-fid 188 / 72 / 74 (compute-uncompute, one per pair). VQC: 11.5 s per epoch on 800 rows; loss falls on toy data and on 200 MAGIC rows at 10 qubits.
+Impact Check (Step 5): no downstream or upstream impact. Budget estimates in EXPERIMENT_PLAN.md §1 still hold (VQC 11.5 s vs 11.8 s per epoch).
+### Round 1 (2026-11-27 05:23)
+**Reviewer said (verbatim), 05:26:**
+> [outside review attached; verbatim in reviews/step_05_outside_review.md] then run step 6
+| # | Tag | Comment (short) | Agent decision | Reason / evidence |
+|---|-----|-----------------|----------------|-------------------|
+| 1 | outside | State the γ₀ formula; data-adaptive γ hides projected concentration exactly | ACCEPTED | DECISIONS 2026-11-27 05:27; 1000-shot E3 comparison stays essential |
+| 2 | outside [factual, from memory] | Huang geometric difference | ACCEPTED (verified) | arXiv:2011.01938 App. L eqs. L8-L9: g_gen at the largest λ with g_tra < 0.045, traces normalised to N, compared with √N; implemented in qhorizon/stats.py with a test (g(K, K) ≤ 1) |
+| 3 | outside [factual] | Factor 2 between angle and ZZ-style kernels | ACCEPTED | Matches the hand-derived tests: cos²(sΔ/2) vs cos²(sΔ) |
+| 4 | outside | Sensitivity analysis on rotation seed and column order | ACCEPTED | E2g, pre-registered H2(h), headline fixed |
+| 5 | outside [factual] | 'AUC ignores a constant shift' only true at the start | ACCEPTED | Disclosure reworded (intercept argument) |
+| 6 | outside | Prior from the training fold only | ACCEPTED (already true, now tested) | VQC.fit receives only training rows via fit_fold; test flips test labels and checks identical bias and outputs |
+| 7 | outside | Slide: SWAP identity line; pipeline row of boxes; 4-bond ring sketch | ACCEPTED | For Step 14 |
+Impact Check (round 1): EXPERIMENT_PLAN.md §2, steps 07 and 08 (PLAN_CHANGELOG 2026-11-27 05:27). No RERUN NEEDED. Tests: 45 (2 added).
+**Step verdict:** PASS (2026-11-27 05:27).
+
+## Step 6: End-to-end smoke run (Gate B)
+### Pre-step notes
+(none)
+Built (2026-11-27 05:29): notebooks/00_smoke_run.ipynb (kernel "qhorizon"; executed end to end in 83 s, no errors), results/smoke_folds.csv and smoke_scores.csv, figures/smoke_vqc_loss.png, README run instructions.
+Smoke table (defaults, seed 2026, 5 folds, ROC-AUC mean ± sd): RBF 0.902 ± 0.029; LogReg 0.874 ± 0.022; KNN 0.832 ± 0.041; heis-proj (t = 1, C = 1) 0.858 ± 0.022; VQC (1 epoch) 0.662 ± 0.025, specificity 0.055 (it predicts gamma for almost everything after one epoch). Not results: no tuning.
+Impact Check (Step 6): no downstream or upstream impact.
+Open: tag `working-baseline` (reviewer runs git); Gate B audit (reviewer runs steps/gate_B_audit.md in a NEW session, pastes findings).
+### Round 1 (2026-11-27 05:29)
+**Reviewer said (verbatim):**
+> (awaiting reply)
+**Step verdict:** (pending Gate B audit)

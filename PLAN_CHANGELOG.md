@@ -43,3 +43,5 @@
 | 2026-11-27 04:44 | 3 (Gate A) | Gate A review | steps/step_04 v2→v3, step_07 v4→v5, step_08 v4→v5, step_09 v4→v5, step_10 v4→v5 | as in DECISIONS |
 | 2026-11-27 04:54 | 4 | DECISIONS 2026-11-27 04:54 row 2 | EXPERIMENT_PLAN.md §0 | RBF γ grid {0.03 … 3} → {0.003 … 0.3}; + edge rule for all models |
 | 2026-11-27 05:14 | 4 | DECISIONS 2026-11-27 05:14 rows 1, 4 | EXPERIMENT_PLAN.md §0 | edge rule: all parameters, one shift cap, logged; threshold metrics labelled / matched FPR |
+| 2026-11-27 05:27 | 5 | DECISIONS rows 2-3 | EXPERIMENT_PLAN.md §2 | + E2g; + geometric difference |
+| 2026-11-27 05:27 | 5 | DECISIONS rows 2-3 | steps/step_07_E1.md, steps/step_08_E2.md | + geometric difference; + E2g |
