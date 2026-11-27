@@ -22,3 +22,9 @@
 | 2026-11-27 03:34 | 1 | DECISIONS 03:34 row 2 | steps/step_09_E3.md v1→v2 | sweep reaches native 10 |
 | 2026-11-27 03:40 | 2 | DECISIONS 03:40 row 2 | steps/step_07_E1.md v1→v2 | quantum vs best classical Wilcoxon → pre-registered ZZ vs RBF TOST primary; Wilcoxon secondary |
 | 2026-11-27 03:40 | 2 | DECISIONS 03:40 row 3; audit | steps/step_03_plan.md v3→v4 | + pool definition, skew transform decision, feature order |
+| 2026-11-27 04:17 | 2 | DECISIONS 04:17 rows 1-2 | steps/step_05_quantum.md v3→v4 | + Heisenberg encoding, projected kernel, tests |
+| 2026-11-27 04:17 | 2 | DECISIONS 04:17 rows 2-3, 6 | steps/step_07_E1.md v2→v3 | ZZ vs RBF → heis-proj vs RBF; CI primary; LogReg/KNN out |
+| 2026-11-27 04:17 | 2 | DECISIONS 04:17 row 2 | steps/step_08_E2.md v2→v3 | factors encoding × kernel type; diagnostics |
+| 2026-11-27 04:17 | 2 | DECISIONS 04:17 rows 2, 7 | steps/step_09_E3.md v2→v3 | models and feature order |
+| 2026-11-27 04:17 | 2 | DECISIONS 04:17 row 2 | steps/step_10_E4.md v2→v3 | shots for projected kernel |
+| 2026-11-27 04:17 | 2 | DECISIONS 04:17 rows 2, 4 | steps/step_14_slides.md v3→v4 | + two must-have answers |

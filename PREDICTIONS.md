@@ -68,3 +68,92 @@ The table above holds the agent's predictions, with this confidence:
 
 ## Notes appended after pre-registration
 (none yet)
+
+## Revision 2 (2026-11-27 04:00 EET, Step 2 round 1; appended, nothing above edited)
+Trigger: reviewer instruction (one classical model plus one 10-qubit quantum model; test Hamiltonian encoding, fidelity vs density (projected) kernels) and the outside review of Step 2.
+
+**Model selection on the development set (fixed before running).**
+- **Data:** the 1000 screened MAGIC rows (already seen in Step 1) act as the development set. They are never used in E1 to E6, so model selection does not touch the experiment pool.
+- **Protocol:** as in Phase B. 15 paired folds (seeds 777 to 779); 25 configurations per model, scale/time × C; Nadeau–Bengio corrected t.
+- **Candidates, all at 10 qubits:**
+
+  | Name | Encoding | Kernel |
+  |---|---|---|
+  | angle-fid | RY(s·x) product state | fidelity |
+  | zz-fid | Havlíček ZZ, linear, reps 2 | fidelity |
+  | heis-fid | Trotterised 1D Heisenberg (Bowles et al. 2024, App. C10): fixed random single-qubit rotations, then L = 3 layers of exp(−i (t/L) xⱼ (XX+YY+ZZ)) on ring pairs (j, j+1 mod 10) | fidelity |
+  | heis-proj | the same encoding | projected (density) kernel: exp(−γ Σₖ Σ_P (tr[P ρₖ(x)] − tr[P ρₖ(x′)])²), γ = γ₀ = 1/(Var(ϕ)·d) from the training fold |
+  | zz-proj | ZZ encoding | the same projected kernel |
+  | rbf | classical | RBF |
+
+  The ring replaces Bowles' n = d + 1 = 11 qubits, which the 10-qubit rule forbids; with 10 ring pairs, all 10 features enter.
+- **Diagnostics, not candidates:**
+  - zz-noquad: the ZZ pair term without its 2s²xᵢxⱼ part.
+  - zz-fixedpair: the pair term replaced by the constant 2π², a data-independent entangler.
+  - Bowles d(G|G′) of each tuned Gram against the RBF Gram.
+  - TPR at FPR 0.05 and 0.10 for each model (UCI's low-FPR operating points; Yu et al. 2026 claim better false-positive control).
+- **Selection rule:** the headline quantum model is the candidate with the highest mean development-set AUC. If the top candidates are within 0.005 AUC, zz-fid is kept (the Step 2 pre-registration). The classical model is RBF (pre-registered).
+
+**Development-set predictions (agent).**
+
+| ID | Prediction |
+|---|---|
+| D1 | No quantum candidate beats RBF with \|t_corrected\| > 2 |
+| D2 | Both projected kernels have a smaller d(G\|G_RBF) than every fidelity kernel (Bowles et al. 2024, Fig. 17: only the projected kernel resembled the SVC) |
+| D3 | heis-fid at its largest t is concentrated (mean off-diagonal K < 0.01) |
+| D4 | Removing only the s² term (zz-noquad) changes tuned ZZ AUC by < 0.005 (agrees with the outside reviewer's arithmetic) |
+| D5 | Replacing the data-dependent pair term with a constant (zz-fixedpair) lowers tuned AUC by > 0.01. The ZZ pair angle's data-dependent part is −2πs(xᵢ+xⱼ) + 2s²xᵢxⱼ; the linear part is π times larger than the single-qubit term 2s·xᵢ and still multiplies ZᵢZⱼ, so tuning does not switch off data-dependent entanglement. This disagrees with the outside reviewer's mechanism. |
+| D6 | No quantum candidate's TPR at FPR 0.05 exceeds RBF's by more than 0.03 |
+
+### Revision 2 results and selection (appended after the development-set run, `scripts/step02_devselect.py`; results/step02_dev_summary.csv)
+| Model (10 qubits) | Dev AUC | − RBF | t_corrected | TPR at FPR 0.05 | Selected scale/time |
+|---|---|---|---|---|---|
+| rbf | 0.8626 | — | — | 0.597 | γ mostly 0.1–0.3 |
+| **heis-proj** | **0.8639** | +0.0013 | 0.17 | 0.590 | t = 1.0 (12/15) |
+| angle-fid | 0.8626 | −0.0000 | −0.00 | 0.581 | s = 1.0, the top edge (13/15) |
+| heis-fid | 0.8614 | −0.0012 | −0.27 | 0.613 | t = 0.3 (11/15) |
+| zz-noquad (diagnostic) | 0.8612 | −0.0014 | −0.24 | 0.593 | s = 0.03 |
+| zz-proj | 0.8607 | −0.0019 | −0.29 | 0.617 | s = 0.03 |
+| zz-fid | 0.8580 | −0.0046 | −0.79 | 0.577 | s = 0.03 |
+| zz-fixedpair (diagnostic) | 0.8557 | −0.0069 | −0.83 | 0.595 | s = 0.3 |
+
+**Selection by the rule fixed at 04:00:**
+- The headline quantum model is **heis-proj**: Heisenberg Hamiltonian encoding with the projected density kernel. zz-fid is 0.0059 below it, outside the 0.005 tie band.
+- **Read with care:** every difference is within noise (all |t| < 1). The rule picks a model; it does not show that one model is better.
+- **Primary comparison** becomes heis-proj vs RBF, with the same protocol and readout as below.
+
+**Development-set predictions:**
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| D1 | CONFIRMED | No \|t\| > 2 |
+| D2 | **FALSIFIED** | d(G\|G_RBF) on fold 0: angle-fid 0.091 < heis-proj 0.141 < zz-fixedpair 0.181 < heis-fid 0.206 < zz-noquad 0.556 ≈ zz-fid 0.557 < zz-proj 0.616. One fold only. |
+| D3 | **FALSIFIED (narrowly)** | heis-fid at t = 3: mean off-diagonal 0.017 |
+| D4 | CONFIRMED | zz-noquad − zz-fid = +0.003; Gram correlation 0.99999 |
+| D5 | **FALSIFIED** | zz-fixedpair − zz-fid = −0.002, not < −0.01. The Grams do differ (correlation 0.815), so the data-dependent ZZ term changes the kernel, but the change does not help AUC. The algebra in D5 was right; the predicted consequence was wrong. |
+| D6 | CONFIRMED | Best quantum TPR at FPR 0.05 = 0.617 (zz-proj) vs RBF 0.597, a difference of +0.020; no significance test |
+
+## Revision 2 changes to the pre-registration (Step 2 round 1 decisions; see REVIEWER_NOTES.md)
+- **Research question (reworded, from the outside review):** "On MAGIC gamma-ray data, does a 10-qubit quantum kernel capture anything a tuned classical kernel does not, and where it falls short, is the cause bandwidth, qubit count or sampling cost?"
+- **Primary readout:** the 90% CI of AUC(heis-proj) − AUC(RBF) with the Nadeau–Bengio corrected SE.
+  - **Secondary:** TOST at ±0.02, with its post-hoc origin disclosed.
+  - **Design-based backstop:** the Hanley–McNeil SE of AUC on one test fold of about 200 rows at AUC ≈ 0.86 is about 0.025, so 0.02 is below single-fold resolution.
+  - **Also reported:** the smallest supported margin.
+- **Prediction H1′(a):** that 90% CI lies inside ±0.02.
+- **Prediction P5 for the new headline:** heis-proj's dev-set gap (+0.0013) does not grow in E1.
+- **Amplitude ≈ polynomial twin:** moved out of the hypotheses. It is a test (TR-T8), not a finding.
+- **H3(d) conditioned:** at default scale (s = 1) at n = 10, more than 10⁴ shots are needed. **Added H3(e):** at the tuned scale, fewer than 10³ shots per entry give 10% relative error at n = 10 (outside reviewer).
+- **H6(a)** counts only if the RBF clustering's ARI > 0.1. Otherwise it is reported as uninformative.
+- **Added H2(f):** at its tuned scale, the angle Gram correlates > 0.98 with an RBF Gram at matched γ (outside reviewer).
+- **Added H3(f):** tuned ZZ scale falls with width roughly as 1/√n.
+- **E3 feature order rule (pre-registered):** for widths n < 10, keep the n features with the highest univariate ROC-AUC (|AUC − 0.5|), ranked inside each outer-training fold.
+- **Outside reviewer's predictions** (forwarded by Kareem, 03:58) are recorded below.
+
+### Reviewer predictions (outside reviewer, forwarded by the reviewer at 03:58)
+| ID | Prediction | Confidence |
+|---|---|---|
+| H1 | Tuned ZZ within ±0.01 of RBF. VQC AUC between 0.81 and 0.84, closer to LogReg than to RBF. | Moderate |
+| H2 | ZZ and angle Gram correlation > 0.98 at tuned scale. Ring vs linear within 0.005. VQC with ⟨Z₀⟩ readout and no entanglement trails entangled by > 0.05. (The readout was fixed to Σwᵢ⟨Zᵢ⟩ in Step 0, so this row tests a configuration we no longer run.) | High; moderate for the VQC |
+| H3 | Tuned s falls with width. ZZ within 0.02 of RBF at every width. At tuned scale, < 10³ shots per entry for 10% relative error at n = 10. | Moderate |
+| H4 | Trained kernel gains ≤ 0.005, not significant. Tuned ZZ loses < 0.02 at 100 shots. Noisy training Gram has a negative minimum eigenvalue at 100 and 1000 shots. | Moderate; high for the eigenvalue |
+| H6 | RBF ARI below 0.1, which would make H6(a) uninformative | Low to moderate |

@@ -94,8 +94,23 @@ Impact Check (Step 2):
 | 2 | steps/step_03_plan.md | Scope | (none) | + pool, skew transform, feature order | Audit | +10 min |
 No RERUN NEEDED.
 ### Round 1 (2026-11-27 03:40)
-**Reviewer said (verbatim):**
-> (awaiting reply)
+**Reviewer said (verbatim), 03:58:**
+> [outside review attached, verbatim in reviews/step_02_outside_review.md] these are papers may be helpful [2403.07059, 2607.01197]. from the results choose one classical model and one model with qubits 10 and you may add more it will add more reasoning and weight to the report but preferrably not. It is preferrable to add a model with more than 10 qubits only if something more will be added like better results than classical. Finally check encoding used like best one maybe hamiltonian maybe better and check quantum kernel and density kernel and the most useful used (ignore my last 2 comments of not useful)
 | # | Tag | Comment (short) | Agent decision | Reason / evidence |
 |---|-----|-----------------|----------------|-------------------|
-**Step verdict:** (pending)
+| 1 | reviewer | One classical + one 10-qubit quantum model | ACCEPTED | RBF + heis-proj; LogReg/KNN out of the head-to-head; ablations stay inside E2 to E4 |
+| 2 | reviewer | More than 10 qubits only if it beats classical | DECLINED | The competition caps 10 qubits (brief §1), which the agent cannot break (§2). Bowles' projected kernel uses d+1 = 11 qubits; adapted to a 10-qubit ring. No 10-qubit model beat classical on the dev set either. |
+| 3 | reviewer | Test Hamiltonian encoding, fidelity vs density kernel, use the most useful | ACCEPTED | Dev set, 5 candidates, rule pre-registered 04:00. heis-proj selected (0.8639 vs RBF 0.8626, t 0.17); all differences within noise |
+| 4 | reviewer | Papers 2403.07059 and 2607.01197 | ACCEPTED | Bowles: projected-kernel definition, γ₀, d(G\|G′), 'separable does well'. Yu et al.: toy 4-qubit BAS only; their false-positive claim is untested by significance; adopted only as a reason to report TPR at low FPR, which UCI also recommends |
+| 5 | outside Q4 | Reject the reframed rule: it compares tuned vs untuned; 'default scale' is our convention | ACCEPTED (recommended; reviewer veto) | New information: s = 1 depends on our [0, π] rescaling and the factor 2 |
+| 6 | outside, mechanism [factual] | Tuning switches off the data-dependent quantum part (s² term) | ACCEPTED WITH CHANGES | Check: removing the s² term alone, Gram correlation 0.99999, AUC +0.003 (the reviewer is right about that term). But the data-dependent part linear in s still multiplies ZᵢZⱼ: replacing the whole pair term with a constant changes the Gram (correlation 0.815) and still barely changes AUC (−0.002). Conclusion: the data-dependent entanglement is present but unused, not switched off |
+| 7 | outside Q1 | Reword the research question | ACCEPTED | Revision 2 in PREDICTIONS.md |
+| 8 | outside Q2 | Safe predictions; missing risky ones | ACCEPTED WITH CHANGES | Amplitude moved to tests; H3(d) conditioned, H3(e, f), H2(f), H6(a) condition added; the FConc ablation declined (adds a model; reviewer prefers fewer) |
+| 9 | outside Q3 | Reviewer predictions | ACCEPTED | Recorded as the outside reviewer's in PREDICTIONS.md |
+| 10 | outside Q5 | CI primary, TOST secondary, Hanley–McNeil backstop | ACCEPTED | Revision 2 |
+| 11 | outside audit | Skew transform | ACCEPTED WITH CHANGES: decided in Step 3 on the dev set, identical for all models | Step 3 constraint already logged |
+| 12 | outside audit | E3 feature order rule | ACCEPTED | Univariate AUC rank inside each fold, pre-registered |
+
+Delta (04:16): dev-set selection run (11.5 min). Headline pair RBF vs heis-proj. D1, D4 and D6 confirmed; D2, D3 and D5 falsified (reported).
+Impact Check (round 1): steps 05, 07, 08, 09, 10 and 14 bumped (PLAN_CHANGELOG 04:17). No RERUN NEEDED.
+**Step verdict:** ANOTHER ROUND (04:20). The headline model changed, so the reviewer should see it before Gate A; open items: the VQC (TR-V1 MUST) and the gap-rule veto.
