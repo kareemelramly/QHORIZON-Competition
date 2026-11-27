@@ -114,3 +114,27 @@ No RERUN NEEDED.
 Delta (04:16): dev-set selection run (11.5 min). Headline pair RBF vs heis-proj. D1, D4 and D6 confirmed; D2, D3 and D5 falsified (reported).
 Impact Check (round 1): steps 05, 07, 08, 09, 10 and 14 bumped (PLAN_CHANGELOG 04:17). No RERUN NEEDED.
 **Step verdict:** ANOTHER ROUND (04:20). The headline model changed, so the reviewer should see it before Gate A; open items: the VQC (TR-V1 MUST) and the gap-rule veto.
+
+### Round 2 (2026-11-27 04:21)
+**Reviewer said (verbatim):**
+> [outside review attached with no other text; verbatim in reviews/step_02_round2_outside_review.md]
+| # | Tag | Comment (short) | Agent decision | Reason / evidence |
+|---|-----|-----------------|----------------|-------------------|
+| 1 | outside | Headline RBF + heis-proj, zz-fid central in E2/E3 | ACCEPTED | Matches round 1 |
+| 2 | outside [factual] | heis-proj may be 11 qubits (d+1) | ACCEPTED (already handled) | Built as a 10-qubit ring in step02_devselect.py (N = 10, pairs (j, j+1 mod 10)); 11-qubit guard added to step_05 |
+| 3 | outside | Product-projected twin control | ACCEPTED | step_08 v4, H2(g) |
+| 4 | outside | Equal budget counted in configurations | ACCEPTED (already true) | heis-proj t × C = 25; γ fixed by the γ₀ rule, not tuned |
+| 5 | outside | Selection on results: state the disjoint sets and 'within noise' | ACCEPTED | DECISIONS 04:22 |
+| 6 | outside [factual] | VQC arithmetic: 15 min, not 25 | ACCEPTED | 5 × 15 × 12 s = 900 s; the agent's figure was wrong |
+| 7 | outside | Untuned VQC: label, no significance, loss curve; confirm readout fix | ACCEPTED | step_07 v4; readout Σwᵢ⟨Zᵢ⟩ + b in step_05 since Step 0 |
+| 8 | outside | Record the gap rule by substance, not letter | ACCEPTED | DECISIONS 04:22 |
+| 9 | outside | TPR at FPR 0.05 underpowered: pool per seed or use partial AUC | ACCEPTED | Both, step_07 v4 |
+| 10 | outside | Register a test of Yu et al.'s false-positive claim | ACCEPTED | H1′(c) |
+| 11 | outside | 'Present but unused' only after E2 repeats it on the pool | ACCEPTED | step_08 v4 |
+| 12 | outside | E3 fairness trap: compare projected and fidelity at equal shots | ACCEPTED | step_09 v4, H3(g) |
+| 13 | outside [factual, from memory] | Thanasilp et al. 2024: projected kernels can concentrate | ACCEPTED (verified) | Nat. Commun. 15:5200 (2024); the paper plots variances of both fidelity and projected kernels vs n |
+| 14 | outside [factual] | XX+YY+ZZ = 2·SWAP − I plain-language reading | ACCEPTED (verified numerically) | Both identities checked to machine precision |
+| 15 | outside | LogReg, KNN stay in the table | ACCEPTED | Reference rows |
+Impact Check (round 2): steps 05, 07, 08, 09, 14 bumped (PLAN_CHANGELOG 04:22). No RERUN NEEDED.
+Review files: no open questions remain for Step 2, so no new question file this round.
+**Step verdict:** PASS (2026-11-27 04:22). Headline pair, pre-registration (original + Revisions 2 and 3), audit and plan constraints are complete; Step 3 opens at 09:00 (Gate A).

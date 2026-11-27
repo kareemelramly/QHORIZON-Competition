@@ -28,3 +28,8 @@
 | 2026-11-27 04:17 | 2 | DECISIONS 04:17 rows 2, 7 | steps/step_09_E3.md v2→v3 | models and feature order |
 | 2026-11-27 04:17 | 2 | DECISIONS 04:17 row 2 | steps/step_10_E4.md v2→v3 | shots for projected kernel |
 | 2026-11-27 04:17 | 2 | DECISIONS 04:17 rows 2, 4 | steps/step_14_slides.md v3→v4 | + two must-have answers |
+| 2026-11-27 04:22 | 2 | Outside review r2 | steps/step_05_quantum.md v4→v5 | 11-qubit guard covers heisenberg |
+| 2026-11-27 04:22 | 2 | DECISIONS 04:22 rows 4-5 | steps/step_07_E1.md v3→v4 | + VQC fixed-settings row, pooled TPR, pAUC, reference rows |
+| 2026-11-27 04:22 | 2 | Outside review r2 | steps/step_08_E2.md v3→v4 | + product-projected twin; pool repeat of zz-fixedpair |
+| 2026-11-27 04:22 | 2 | Outside review r2 | steps/step_09_E3.md v3→v4 | + shot-matched concentration comparison |
+| 2026-11-27 04:22 | 2 | Outside review r2 | steps/step_14_slides.md v4→v5 | + SWAP plain-language line |

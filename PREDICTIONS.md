@@ -157,3 +157,11 @@ Trigger: reviewer instruction (one classical model plus one 10-qubit quantum mod
 | H3 | Tuned s falls with width. ZZ within 0.02 of RBF at every width. At tuned scale, < 10³ shots per entry for 10% relative error at n = 10. | Moderate |
 | H4 | Trained kernel gains ≤ 0.005, not significant. Tuned ZZ loses < 0.02 at 100 shots. Noisy training Gram has a negative minimum eigenvalue at 100 and 1000 shots. | Moderate; high for the eigenvalue |
 | H6 | RBF ARI below 0.1, which would make H6(a) uninformative | Low to moderate |
+
+## Revision 3 (2026-11-27 04:22 EET, Step 2 round 2; appended)
+| ID | Prediction | Made by |
+|---|---|---|
+| H1′(c) | Tests Yu et al. 2026's false-positive claim: at matched FPR (0.05 and 0.10, scores pooled per seed) and in partial AUC over FPR 0 to 0.1, heis-proj is **not** significantly better than RBF | Outside reviewer; agent agrees |
+| H2(g) | heis-proj vs its product-projected twin (RY, same Pauli features and RBF step): \|ΔAUC\| < 0.01, i.e. the Heisenberg dynamics add nothing measurable | Agent (moderate) |
+| H3(g) | At default settings, the projected kernel's off-diagonal spread decays more slowly with width than zz-fid's; at a fixed shot budget, its advantage at 10 qubits is smaller than in exact simulation | Outside reviewer |
+| H1(b′) | VQC (fixed settings) is reported descriptively only; the earlier H1(b) threshold stays but no significance claim is made | Agent |
