@@ -165,3 +165,12 @@ Trigger: reviewer instruction (one classical model plus one 10-qubit quantum mod
 | H2(g) | heis-proj vs its product-projected twin (RY, same Pauli features and RBF step): \|ΔAUC\| < 0.01, i.e. the Heisenberg dynamics add nothing measurable | Agent (moderate) |
 | H3(g) | At default settings, the projected kernel's off-diagonal spread decays more slowly with width than zz-fid's; at a fixed shot budget, its advantage at 10 qubits is smaller than in exact simulation | Outside reviewer |
 | H1(b′) | VQC (fixed settings) is reported descriptively only; the earlier H1(b) threshold stays but no significance claim is made | Agent |
+
+## Notes appended after pre-registration
+- 2026-11-27 04:37 (Step 3): the development-set TPR-at-FPR numbers in Revision 2 (D6; RBF 0.597, zz-proj 0.617) were computed with hadron as the positive class, which measures gammas lost at a given hadron-detection error. The experiments use gamma as positive (FPR = hadrons accepted as gammas, the error UCI says matters). D6's verdict stands as recorded but refers to the other operating point; H1′(c) is tested with the corrected convention.
+- 2026-11-27 04:44 (Step 3, Gate A):
+  - **Positive class:** gamma = 1 for every metric from E1 on. All ROC-AUC numbers seen so far are unchanged by this.
+  - **Seen VQC figure was an artefact.** The VQC timing figure listed as seen (loss 0.664 → 2.899) came from the first 800 rows of the class-sorted dev subsample (19% hadron instead of 35%), trained in sequential batches. It is an artefact and says nothing about VQC performance.
+  - **The other seen numbers are sound.** All other dev-set and Phase B numbers come from random stratified draws and shuffled stratified folds (checked).
+  - **H3:** heis-proj is evaluated at n ∈ {4, 6, 8, 10}; a 2-qubit ring is degenerate (only x₀ + x₁ enters, verified). H3's ZZ and RBF predictions keep n = 2.
+  - **E2f:** re-measures the default-scale result under the quantile pipeline; H2(b) is judged on that number.

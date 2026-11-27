@@ -1,2 +1,199 @@
-# Experiment Plan
-(Step 3, Gate A. After PASS, changes only through the Impact Check.)
+# Experiment Plan (Step 3, Gate A)
+Written 2026-11-27 04:36 EET. **FROZEN at Gate A PASS (2026-11-27 04:44); changes only through the Impact Check (brief §5).**
+Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisions 2 and 3). This file says how each one is tested.
+
+## 0. Common protocol (all experiments)
+**Data**
+- **Source:** MAGIC (UCI 159, PMLB commit 7c1f4bd), SHA-256 checked.
+- **Development set (model selection only, never scored here):** the 1000 screened rows, `results/step01_phaseB_subsample_magic.csv`.
+- **Experiment pool:** all other rows, minus pool rows that duplicate a screened row, then de-duplicated. 17,906 rows, positive (hadron) rate 0.3475 (measured, `results/step03_benchmark.json`).
+- **Experiment sample:** N = 1000 rows drawn stratified from the pool with seed 2026. Indices saved by Step 4 to `results/exp_sample_indices.csv`. All of E1 to E6 use these rows.
+  - **Why 1000:** at N = 1000 the dev-set paired differences give a Nadeau–Bengio corrected 90% CI half-width of ±0.013 (heis-proj − RBF) and ±0.010 (zz-fid − RBF), measured from `results/step02_dev_folds.csv`. So equivalence at ±0.02 can only be shown if the true difference is under about 0.007. Measured scaling from N = 1000 to 2000 (dev rows duplicated with jitter, timing only): heis-proj 10.7 → 25.0 s per nested fold (×2.3; its quantum part is one circuit per sample), RBF 2.2 → 6.3 s (×2.9). An optional RBF vs heis-proj confirmation at N = 2000 may run after the freeze, labelled as added after the freeze.
+- **The raw file is sorted by class** (all 12,332 gammas, then 6,688 hadrons). Every subsample is drawn at random, and every training loop shuffles. Step 4 adds a test.
+
+**Splits:** outer stratified 5-fold × 3 seeds {2026, 2027, 2028}, giving 15 paired folds. Inner stratified 5-fold, seed 5151. The same splits for every model (a split-identity test in Step 4).
+
+**Preprocessing**, fitted on outer-training rows only:
+1. Median impute. No-op on MAGIC, kept for safety.
+2. QuantileTransformer(output_distribution = "uniform", n_quantiles = 500, set explicitly below the 800 training rows; sklearn's default 1000 would exceed them). Decided on the dev set by the rule fixed at 04:25: mean dev AUC gain +0.0105 (RBF 0.8626 → 0.8740, heis-proj 0.8639 → 0.8735). `results/step03_skew_decision.json`.
+3. MinMax to [0, π], clip to [0, π]. Identical features for every model.
+- No PCA at 10 qubits.
+- **Feature order** for linear or ring couplings is the file's column order: FLength, FWidth, FSize, FConc, FConc1, FAsym, FM3Long, FM3Trans, FAlpha, FDist. It is a stated design choice; a permutation check is out of scope.
+- E3 widths below 10 keep the top-n features by univariate |AUC − 0.5|, ranked inside each outer-training fold (pre-registered).
+
+**Hyperparameter search**
+- Equal budget of **25 configurations per model**, inner-CV ROC-AUC, inside outer-training rows only.
+- Grids are widened beyond the edges hit on the dev set.
+- **Every model's selected-value distribution is reported.** A model that selects a grid edge in more than half its folds is flagged in the results.
+
+| Model | Grid (25) |
+|---|---|
+| RBF SVM | γ ∈ {0.03, 0.1, 0.3, 1, 3} × C ∈ {0.1, 1, 10, 100, 1000} |
+| LogReg (reference) | C: 25 log-spaced in [10⁻³, 10³] |
+| KNN (reference) | k ∈ {1, 3, …, 49} |
+| heis-proj, heis-fid | t ∈ {0.2, 0.5, 1, 2, 4} × C |
+| zz-fid, zz-proj, zz-ring, z-only, zz-noquad, zz-fixedpair | s ∈ {0.003, 0.01, 0.03, 0.1, 0.3} × C |
+| angle-fid, prod-proj (twin) | s ∈ {0.3, 0.6, 1, 1.5, 2} × C |
+| amplitude-fid (4 qubits), poly-2 twin | C: 25 log-spaced in [10⁻², 10⁴] (no bandwidth parameter) |
+| projected kernels | γ = γ₀ = 1/(Var(ϕ)·30) from training rows (Huang et al. 2021 default); not tuned, so not counted |
+| VQC (reference) | fixed settings: L = 2, Adam lr 0.01, 5 epochs, batch 32, shuffled; trained on a random stratified 800-row subsample of each outer-train; 71 parameters (60 rotation + 10 readout weights + 1 bias); readout Σwᵢ⟨Zᵢ⟩ + b |
+
+**Metrics, per fold:**
+- **Quality:** ROC-AUC (primary); accuracy; balanced accuracy; F1; sensitivity; specificity; partial AUC over FPR 0 to 0.1 (McClish-standardised).
+- **Low false-positive point:** TPR at FPR 0.05 and 0.10, read from scores pooled over the 5 folds of each seed.
+- **Cost:** training time; parameter count (SVM: support vectors; VQC: 71); circuit cost (qubits, depth, gates, two-qubit gates, from qml.specs).
+- **Positive class: gamma = 1 everywhere** (UCI convention; Gate A). Labels are recoded once at load time (PMLB has hadron = 1). Sensitivity is the gamma acceptance rate, specificity the hadron rejection rate, FPR the fraction of hadrons accepted as gammas, and F1 is for the gamma class. A unit test checks that AUC with gamma positive equals AUC computed from the original labels with negated scores. Earlier numbers in this repo (Steps 1 and 2) are ROC-AUC, which the recoding does not change.
+
+**Statistics**
+- **Paired fold differences:** Nadeau–Bengio corrected t, 90% CI (primary readout).
+- **Also reported:** Wilcoxon signed-rank (TR-E3); TOST ±0.02 (secondary); the smallest supported margin.
+- **Reporting:** mean ± std over 15 folds. Every "better or worse" claim is backed by a test or labelled "not significant".
+
+**Engineering**
+- Results are cached to `results/<exp>_*.csv` with a RECOMPUTE flag.
+- One command per experiment; seeds and versions are logged to `*_env.json`.
+- n_qubits ≤ 10 is asserted at construction.
+- **Jobs run one at a time.** Running two simulator jobs together on the 2-core machine slowed a VQC epoch 30-fold (372 s vs 11.8 s).
+
+## 1. Micro-benchmark (measured on the dev set, file time 04:31; `scripts/step03_benchmark.py`, `results/step03_benchmark.json`)
+**Nested outer fold, N = 1000 (800 train), 25 configurations:**
+
+| Model | Seconds |
+|---|---|
+| RBF | 2.3 |
+| LogReg | 0.8 |
+| KNN | 0.7 |
+| heis-proj | 12.4 |
+| heis-fid | 12.2 |
+| zz-fid | 4.5 |
+| zz-proj | 4.2 |
+| angle-fid | 2.6 |
+
+**Other measurements:**
+- **Route agreement**, statevector vs compute-uncompute, 5×5 block: ZZ 1.6e-15, Heisenberg 4.4e-16.
+- **VQC:** one epoch at 10 qubits (lightning.qubit, adjoint, 800 rows) takes 11.8 s when run alone.
+- **Kernel alignment:** one gradient step on 150 rows (trainable ZZ, backprop) takes 0.97 s.
+- **Circuit cost at 10 qubits:**
+
+  | Circuit | Gates | Two-qubit gates | Depth |
+  |---|---|---|---|
+  | ZZ compute-uncompute | 188 | 72 | 74 |
+  | Heisenberg compute-uncompute | 200 | 180 | 182 |
+  | Angle compute-uncompute | 20 | 0 | 2 |
+  | Heisenberg, single circuit (projected) | 100 | 90 | 91 |
+  | ZZ, single circuit (projected) | 94 | 36 | 37 |
+
+**Budget, estimated from the above × 15 folds:**
+
+| Experiment | Estimate |
+|---|---|
+| E1 | 4.1 min for the kernels and classical models; VQC 5 × 11.8 s × 15 = 14.8 min; total ≈ 19 min |
+| E2 | ≈ 46 s per fold for 11 models ≈ 11.5 min |
+| E3 | 4 new widths × ≈ 12 s × 15 ≈ 12 min |
+| E4 | alignment: 30 steps × 1 s × 5 folds ≈ 2.5 min; shots: ≈ 3 min |
+| E6 | ≈ 2 min |
+| **Total** | **≈ 50 min**, inside the 60-minute cap (brief §3) |
+
+The judges' notebook reads cached CSVs; Run All is ≤ 15 minutes with RECOMPUTE off.
+
+## 2. Experiments
+
+### E1: main comparison (Step 7) → H1, H1′(a, c), P5
+- **Factor:** model (one classical vs one quantum).
+- **Levels:** **RBF SVM** vs **heis-proj** (10 qubits). Reference rows, outside the head-to-head: LogReg, KNN, VQC (fixed settings, no significance claim, loss curve shown).
+- **Fixed:** data, splits, preprocessing, the 25-configuration budget.
+- **Outputs:** table of all metrics, mean ± std; aggregated confusion matrices; ROC curves with the low-FPR region marked; selected-hyperparameter distributions; VQC loss curves.
+- **Figure:** `figures/e1_auc_paired.png`, AUC per model with 15 paired fold lines; a ROC inset for FPR 0 to 0.2.
+- **Report sentence:** "On 15 paired folds, the 10-qubit projected quantum kernel and a tuned RBF kernel differ by Δ AUC [90% CI a, b]; at a 5% hadron contamination rate the gamma acceptance rates are x and y."
+
+### E2: encoding and kernel-type ablation (Step 8) → H2(a–c, f, g), D4 and D5 on the pool
+**One factor at a time**, each against a named reference arm. All arms are 10 qubits on all 10 features. Paired circuit printouts show that only the tested factor differs.
+
+| Sub-experiment | Factor varied | Reference arm | Other levels | Held fixed |
+|---|---|---|---|---|
+| E2a | kernel type | heis-proj | heis-fid | Heisenberg encoding, t grid. The projected arm adds a classical γ (by the γ₀ rule, untuned); that is part of what "kernel type" means; budgets are equal in configurations. |
+| E2b | encoding, projected kernel | heis-proj | zz-proj; prod-proj (product twin: RY(xᵢ), the same 30 Pauli features, here (sin xᵢ, 0, cos xᵢ), and the same RBF step) | projected kernel, γ₀ rule |
+| E2c | encoding, fidelity kernel | zz-fid | angle-fid; heis-fid (reused from E2a) | fidelity kernel, 10 qubits, 10 features |
+| E2d | entanglement in ZZ | zz-fid (linear) | zz-ring; z-only (H and P(2s·xᵢ), reps 2, no pair gates) | ZZ single-qubit layer, s grid |
+| E2e | ZZ pair term | zz-fid | zz-noquad; zz-fixedpair | ZZ map otherwise |
+| E2f | input scale | zz-fid tuned; angle-fid tuned | the same at fixed s = 1 (C tuned, 5 configurations) | map, quantile pipeline |
+
+- **Amplitude encoding is a test, not an experiment** (Gate A). Amplitude-fid on 4 qubits (10 features L2-normalised, padded to 16; a zero vector gets 1e-9 on its first entry) is checked against its classical twin, SVC(poly, degree 2, coef0 0), on the same features (TR-B3, TR-T8). Including it in E2c would change width and information together. One report sentence explains why such models do poorly (normalising discards each vector's length; Bowles et al. 2024 found amplitude-encoded models the worst performers).
+- **Also:** Gram geometry d(G|G_RBF) on every fold; angle vs RBF Gram correlation at matched γ (H2(f)); circuit cost per configuration next to AUC.
+- **Note on E2f:** it compares a fixed scale with a tuned one, so it is a mechanism experiment and never a headline. The Phase B figure (−0.107) was measured under the min-max pipeline. Under the quantile pipeline "s = 1" means something different, so E2f re-measures it and the report uses only the new number.
+- **Figure:** `figures/e2_ablation.png`, ΔAUC vs heis-proj with 90% CIs, grouped by sub-experiment, two-qubit gate count on a second panel (not a second axis).
+- **Report sentence:** "Changing the encoding or the kernel type moved AUC by at most …; the entangling term changed the kernel (Gram correlation …) but not the AUC, and the Heisenberg dynamics added [nothing / x] over the product twin."
+
+### E3: width sweep and concentration (Step 9) → H3(a–g)
+- **Design:** a factorial, width n ∈ {2, 4, 6, 8, 10} × scale (default, tuned) × kernel type × shots (exact, 1000), reported as main effects and interactions, not as "one factor".
+- **Width claim:** made from the concentration metrics, not from AUC. Fewer features also means less information, so AUC at small n is judged only against RBF on the same n features.
+- **Features:** n features on n qubits for every encoding, chosen by the pre-registered rule. heis-proj runs at n ∈ {4, 6, 8, 10} only: a 2-qubit Heisenberg ring is degenerate (both bonds act on the same pair, so only x₀ + x₁ enters the state; verified numerically at Gate A).
+- **Models at each n:** zz-fid at s = 1 (C tuned), zz-fid tuned, heis-proj tuned (n ≥ 4), RBF tuned. All use the same n features. n = 10 reuses E1 and E2 folds.
+- **Concentration:** mean and variance of off-diagonal K, for zz-fid at s = 1 and at the selected s, heis-fid at t = 1, and heis-proj at t = 1:
+  - exactly;
+  - at **1000 shots per circuit for both kernel types.**
+    - Fidelity: Binomial(1000, K)/1000 per entry.
+    - Projected: each Pauli expectation from 1000 shots per basis.
+    - The exact comparison alone would favour projected by construction.
+- **Also:** shots needed for 10% relative SE, (1 − K̄)/(0.01·K̄), at default and tuned scale; selected s against n.
+- **Figure:** `figures/e3_width.png`, a panel each for AUC gap vs n, off-diagonal mean vs n (log scale; exact and 1000-shot), and selected s vs n.
+- **Report sentence:** "From 2 to 10 qubits the default-scale entangled kernel's off-diagonal values fell from … to …, and its shortfall grew from … to …; tuning the input scale removed it at every width."
+
+### E4: trainable kernel and shots (Step 10) → H4(a, b)
+1. **Trainable kernel** (cut-list item 6).
+   - ZZ map with a trainable Rot layer per rep: 60 parameters, initialised at zero, so the starting point is the fixed ZZ kernel.
+   - s is fixed at the fold's tuned value from E2.
+   - Trained by kernel-target alignment, Adam lr 0.05, 30 steps, on a **random** stratified 150-row subsample of outer-train (Hubregtsen et al. 2021; the PennyLane alignment tutorial).
+   - Then an SVM on all of outer-train, C tuned (5).
+   - **Budget deviation:** 5 folds (seed 2026 only), compared with fixed zz-fid on the same 5 folds. Alignment before and after is reported.
+   - **Framing:** a short negative-result note on the learn-the-kernel route. With 5 folds the smallest two-sided Wilcoxon p is 0.0625, so no significance claim is possible; only the corrected CI is reported.
+2. **Shots** (cut-list item 5).
+   - Models: heis-proj and zz-fid at each fold's selected hyperparameters, with shots ∈ {100, 1000, exact}, 15 folds.
+   - Fidelity uses the binomial model on P(0…0). Projected uses per-sample Pauli estimates.
+   - **Reported:** minimum eigenvalue of every noisy training Gram.
+     - **Fidelity:** shot noise enters the kernel entries and can break PSD. A non-PSD training Gram is repaired by **clipping** negative eigenvalues to 0 (not by shifting the diagonal by |λmin|, which would add regularisation and change the effective C); the clip is stated.
+     - **Projected:** shot noise enters the 30 measured features, and an RBF on any features is PSD, so no repair is needed. That structural difference is reported as a finding.
+   - **Two budgets:** results at equal shots per circuit and at equal total shots. Resource count: circuits × shots per Gram (projected 3N circuits, one per measurement basis; fidelity N(N − 1)/2 circuits).
+3. The depolarizing part is CUT (Step 0).
+- **Figures:** `figures/e4_shots.png` (AUC vs shots, both kernels); `figures/e4_alignment.png`.
+- **Report sentence:** "At 1000 shots per circuit the projected kernel lost … AUC using 3N circuits; the fidelity kernel lost … using N(N−1)/2."
+
+### E6: quantum-kernel clustering (Step 10 part 4) → H6(a, b). First item cut if behind (Gate A).
+- **Factor:** Gram matrix used by spectral clustering (affinity = precomputed, 2 clusters).
+- **Levels:** heis-proj, zz-fid tuned, zz-fid at s = 1, RBF tuned; plus k-means on the features.
+- **Protocol:** clustering is fitted on each outer-training set without labels (15 folds). Labels are used only for scoring: ARI and NMI.
+- **Condition:** H6(a) counts only if RBF's ARI > 0.1.
+- **Figure:** `figures/e6_ari.png`.
+- **Report sentence:** "Unsupervised, the quantum Gram matrices gave ARI …, against … for RBF; the concentrated default-scale kernel gave …"
+
+### E5: learning curve. CUT (kit v3 launch).
+
+## 3. Rubric map
+| Rubric line | Where it is earned |
+|---|---|
+| Working and reproducible (20) | Step 4 harness and tests; cached CSVs plus RECOMPUTE; pinned environment (Python 3.11); `scripts/setup_env.bat`; Gate B and Gate D audits; Run All ≤ 15 min |
+| Quantum design justified (20) | Step 5 module; dev-set selection with a pre-registered rule; E2 (encoding, kernel type, entanglement); circuit costs; the plain-language SWAP reading; the VQC training setup |
+| Fair comparison (20, tiebreaker 1) | Identical splits, features and 25-configuration budgets; disjoint dev set and pool; CI primary; grid-edge flags; the untuned VQC labelled and excluded from tests |
+| Depth of insight (15, tiebreaker 2) | E2 (entanglement present but unused?; product twin answers Bowles' question), E3 (concentration with width, shot-matched), E4 (shot cost O(N) vs O(N²)), E6, the Yu et al. test, the failed gap rule reported |
+| Code and report (10) | Sources in code comments; AI use from the logs; ≤ 4 pages |
+| Presentation: problem and approach (4) | "Why this dataset" text; SWAP reading |
+| Presentation: results (4) | E1 CI sentence and figure |
+| Presentation: timing (3) | Step 14 timed script |
+| Presentation: questions (4) | Derivation checklist; must-have answers |
+
+**Levels:**
+- **Bronze:** Step 6 (a smoke run of RBF and heis-proj end to end).
+- **Silver:** Step 7 (E1 with justified design).
+- **Gold:** Steps 8 to 9 (E2 encodings and circuits, E3 "what changes the results and why").
+
+## 4. Cut list (Gate A order)
+1. E5 learning curve (cut).
+2. Depolarizing noise (cut).
+3. E6 clustering.
+4. E4 trainable kernel.
+5. VQC reduced to one seed, 5 folds, disclosed. **Never removed:** TR-V1 and TR-V2 are MUST, and only SHOULD items may be cut.
+6. Amplitude row: already reduced to a test at Gate A; the TR-T8 test stays.
+7. E3 on seed 2026 only.
+8. E4 shots, last, because the shot story is part of the concentration mechanism.
+
+Never cut: any Gate, E1 (Step 7), Steps 12, 13 and 15, the VQC (shrink only), the amplitude test.

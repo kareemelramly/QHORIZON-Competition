@@ -97,15 +97,16 @@ Rescheduled at kit v3: the run starts Thu 22:30, 7 h after the v2 plan, leaving 
 | Buffer | Sat 19:00 to 20:00 (internal target); hard deadline Sat 23:59 |
 | Rehearsal only, no code changes | Sun Nov 29 |
 
-## 8. Cut list (drop in this order if behind)
-1. E5 learning curve (Step 11 optional part). Cut at kit v3 launch because of the late start; reinstate only if Step 11 opens with ≥ 45 min spare.
-2. E4 depolarizing-noise check (Step 10 part 3). CUT at Step 0 to pay for E6 clustering (Step 10 part 4, about 1 h).
-3. VQC hyperparameter tuning in E1 (keep VQC at defaults)
-4. Amplitude-encoding level in E2 (Step 8)
-5. E4 shot-noise check (Step 10 part 2)
-6. E4 trainable kernel (Step 10 part 1)
-(E6 clustering, Step 10 part 4: cut between items 4 and 5 if behind.)
-Never cut: any Gate, Step 7 (E1), Step 12, Step 13, Step 15.
+## 8. Cut list (drop in this order if behind; reordered at Gate A, Step 3)
+1. E5 learning curve. CUT at kit v3 launch.
+2. E4 depolarizing-noise check. CUT at Step 0 (paid for E6).
+3. E6 clustering (Step 10 part 4)
+4. E4 trainable kernel (Step 10 part 1)
+5. VQC reduced to one seed (5 folds), disclosed; never removed (TR-V1/V2 MUST)
+6. Amplitude row (already a test since Gate A; the TR-T8 test stays)
+7. E3 on one seed
+8. E4 shot-noise check (Step 10 part 2)
+Never cut: any Gate, Step 7 (E1), Step 12, Step 13, Step 15, the VQC (shrink only).
 
 ## 9. Precedents we build on (cite in report)
 - Hubregtsen et al., QHack 2021 winners, arXiv:2105.02276: trainable quantum embedding kernels; shipped a reusable module, a tutorial and a write-up.

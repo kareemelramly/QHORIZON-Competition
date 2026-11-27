@@ -138,3 +138,43 @@ Impact Check (round 1): steps 05, 07, 08, 09, 10 and 14 bumped (PLAN_CHANGELOG 0
 Impact Check (round 2): steps 05, 07, 08, 09, 14 bumped (PLAN_CHANGELOG 04:22). No RERUN NEEDED.
 Review files: no open questions remain for Step 2, so no new question file this round.
 **Step verdict:** PASS (2026-11-27 04:22). Headline pair, pre-registration (original + Revisions 2 and 3), audit and plan constraints are complete; Step 3 opens at 09:00 (Gate A).
+
+## Step 3: Experiment plan (Gate A)
+### Pre-step notes
+(none)
+Built (04:25 to 04:36): skew-transform rule fixed 04:25 then dev test (quantile adopted, +0.0105); micro-benchmark on the dev set; EXPERIMENT_PLAN.md (E1, E2a-f, E3, E4, E6; protocol; budget ≈ 50 min; rubric map; cut list). Self-check found and fixed one error before review: the CI half-width was stated as ±0.009; measured ±0.010 to ±0.013.
+Impact Check (Step 3):
+| # | Affected file / step | Section | Old text (short) | New text | Triggering decision | Time impact |
+|---|---|---|---|---|---|---|
+| 1 | steps/step_04_harness.md | Scope | generic k-feature harness, classical_ceiling | MAGIC pool, quantile pipeline, sorted-file tests, no ceiling | Plan | 0 |
+| 2 | steps/step_05_quantum.md | Scope | encodings | + E2-E4 encodings; VQC fixed settings | Plan | +20 min |
+| 3 | steps/step_06_smoke.md | Scope | ZZ 4q, VQC 4q | RBF, heis-proj 10q, VQC 10q | Headline | 0 |
+| 4 | steps/step_10_E4.md | Part 1 | ≤150 subsample | 5 folds, random subsample | Budget | −5 min |
+| 5 | Brief §8 | Item 3 | VQC tuning | VQC reference row (approval needed) | Fixed-settings VQC | 0 |
+No RERUN NEEDED. The extra 20 min in Step 5 is paid by the schedule lead (Step 3 ran 04:25 to 04:36 against a 09:00 to 10:00 window).
+### Round 1 (2026-11-27 04:36)
+**Reviewer said (verbatim), 04:41:**
+> [outside review attached with no other text; verbatim in reviews/step_03_outside_review.md]
+| # | Tag | Comment (short) | Agent decision | Reason / evidence |
+|---|-----|-----------------|----------------|-------------------|
+| 1 | outside | VQC must not be cut; shrink to one seed | ACCEPTED | MUST; reviewer veto |
+| 2 | outside [factual] | E2c confounds encoding with feature count (angle/ZZ/Heis at 4 qubits) | ACCEPTED WITH CHANGES | Check: in the plan angle, ZZ and Heisenberg in E2c were already 10 qubits on 10 features; only amplitude (4 qubits, all 10 features) confounded width. Amplitude moved to a test |
+| 3 | outside | E3 changes information with width; Heisenberg chain n−1; 2-qubit ring degenerate; factorial | ACCEPTED WITH CHANGES | Ring gives n bonds for n ≥ 3, so n features on n qubits for every encoding; 2-qubit ring degeneracy verified (states equal for (0.3, 1.1), (1.1, 0.3), (0.7, 0.7)); heis-proj at n ≥ 4 |
+| 4 | outside | Name reference arms; E2a γ asymmetry | ACCEPTED | Plan §2 table |
+| 5 | outside | E6 cut early | ACCEPTED | Cut item 3 |
+| 6 | outside [factual] | Trainable kernel on 5 folds cannot reach significance | ACCEPTED | Minimum two-sided Wilcoxon p for 5 pairs is 2/2⁵ = 0.0625 |
+| 7 | outside | Amplitude: a test, not an experiment | ACCEPTED | |
+| 8 | outside | Cut order (VQC shrink only; E4 shots last) | ACCEPTED | Brief §8 |
+| 9 | outside | Keep N = 1000 | ACCEPTED | |
+| 10 | outside [factual] | heis-proj does not quadruple per doubling | ACCEPTED (checked) | N 1000 → 2000: heis-proj 10.7 → 25.0 s (×2.3), RBF 2.2 → 6.3 s (×2.9) |
+| 11 | outside | Optional N = 2000 confirmation after the freeze | ACCEPTED | Labelled as post-freeze if run |
+| 12 | outside | One positive-class convention, gamma positive, recode at load, unit test | ACCEPTED | Supersedes the low-FPR-only fix |
+| 13 | outside [factual] | n_quantiles default 1000 exceeds 800 training rows | ACCEPTED (already handled) | The plan set n_quantiles = 500 explicitly; now stated with the reason |
+| 14 | outside | E2f must re-measure the default scale under the quantile pipeline | ACCEPTED | |
+| 15 | outside | Projected noise stays PSD; clip vs shift | ACCEPTED | Clip chosen and stated |
+| 16 | outside | Equal per-circuit and equal total shot budgets | ACCEPTED | |
+| 17 | outside | Grid-edge logging | ACCEPTED (already in plan) | |
+| 18 | outside [factual] | Were the dev set and Phase B subsamples random? | ACCEPTED (checked) | Random stratified draws (gamma index quartiles 2781/6069/9308 of 0..12331; hadron 13991/15545/17182 of 12332..19019); folds shuffled. Only the agent's own first-k slices were biased (first 800 dev rows: 19% hadron); the VQC loss figure listed as seen is marked an artefact in PREDICTIONS.md |
+
+Impact Check (round 1): EXPERIMENT_PLAN.md, brief §8, steps 04, 07, 08, 09, 10 (PLAN_CHANGELOG 2026-11-27 04:44). No RERUN NEEDED.
+**Step verdict:** PASS, Gate A (2026-11-27 04:44). The three conditions (VQC not cut, one-factor fixes for E2c and E3, one positive class) are met. EXPERIMENT_PLAN.md is frozen; changes only through the Impact Check.

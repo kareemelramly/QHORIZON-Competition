@@ -33,3 +33,11 @@
 | 2026-11-27 04:22 | 2 | Outside review r2 | steps/step_08_E2.md v3→v4 | + product-projected twin; pool repeat of zz-fixedpair |
 | 2026-11-27 04:22 | 2 | Outside review r2 | steps/step_09_E3.md v3→v4 | + shot-matched concentration comparison |
 | 2026-11-27 04:22 | 2 | Outside review r2 | steps/step_14_slides.md v4→v5 | + SWAP plain-language line |
+| 2026-11-27 04:36 | 3 | DECISIONS 04:36 | steps/step_04_harness.md v1→v2 | generic k-feature harness → MAGIC pool, quantile pipeline, sorted-file tests, no ceiling |
+| 2026-11-27 04:36 | 3 | DECISIONS 04:36 | steps/step_05_quantum.md v5→v6 | + E2-E4 encodings; VQC fixed settings |
+| 2026-11-27 04:36 | 3 | DECISIONS 04:36 | steps/step_06_smoke.md v1→v2 | ZZ 4q + VQC 4q → RBF, heis-proj 10q, VQC 10q |
+| 2026-11-27 04:36 | 3 | DECISIONS 04:36 | steps/step_10_E4.md v3→v4 | trainable kernel: 5 folds, random subsample |
+| 2026-11-27 04:36 | 3 | DECISIONS 04:36 row 6 | PROJECT_BRIEF.md §8 | item 3 'VQC tuning' → 'VQC reference row' |
+| 2026-11-27 04:44 | 3 (Gate A) | Gate A review | EXPERIMENT_PLAN.md | E2 reference arms, amplitude → test, E3 factorial and n ≥ 4 for heis, E4 framing and budgets, gamma positive, cut order |
+| 2026-11-27 04:44 | 3 (Gate A) | Gate A review | PROJECT_BRIEF.md §8 | cut list reordered; VQC shrink-only |
+| 2026-11-27 04:44 | 3 (Gate A) | Gate A review | steps/step_04 v2→v3, step_07 v4→v5, step_08 v4→v5, step_09 v4→v5, step_10 v4→v5 | as in DECISIONS |
