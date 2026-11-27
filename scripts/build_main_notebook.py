@@ -18,7 +18,7 @@ md(r"""
 
 **How to read this notebook (about 10 minutes).** Sections 1 to 3 explain the design. Sections 4 to 8 are the experiments E1 to E4 and E6. Section 9 lists the findings and what is still open. Every number is read from `results/` (a checked cache). Nothing here retrains a model unless you switch `RECOMPUTE` below.
 
-**Run time.** `RECOMPUTE = "off"` (default): about 1 minute. `"headline"`: reruns the E1 headline pair on 15 folds (about 5 minutes on 2 cores). `"all"`: reruns every experiment (about 4.8 hours; do not do this during judging).
+**Run time.** `RECOMPUTE = "off"` (default): under 10 seconds. `"headline"`: reruns the E1 headline pair on 15 folds (about 5 minutes on 2 cores). `"all"`: reruns every experiment (about 4.8 hours; do not do this during judging).
 """)
 
 code(r"""
@@ -63,7 +63,7 @@ if RECOMPUTE == "off":
     assert not bad, f"cached results differ from the frozen manifest: {bad}"
     print(f"manifest OK: {n} result files match their frozen SHA-256")
 else:
-    print("RECOMPUTE != off: manifest check skipped (results will be rewritten; see section 10)")
+    print("RECOMPUTE != off: manifest check skipped; headline writes only scratch files results/nb_headline_*, all rewrites every result (section 10)")
 """)
 
 md(r"""

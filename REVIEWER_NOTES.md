@@ -429,3 +429,19 @@ No outside review yet. Questions: `reviews/step_13_review_questions.md`; positio
 
 ## Step 14: slides
 No outside review yet. Questions: `reviews/step_14_review_questions.md`; positions: `reviews/step_14_positions.md`.
+
+## Gate D (Step 15): independent audit, 0 BLOCKER, 12 MINOR (reviews/gate_D_findings.md)
+| ID | Finding | Decision | Evidence |
+|---|---|---|---|
+| M1 | Encoding claim too broad | FIXED | '10-qubit encoding'; amplitude (4 qubits) −0.033 vs RBF stated in FINDINGS §1, report §4.2 and Table 1, slide 6, Q&A |
+| M2 | Uncited references | FIXED | Hubregtsen cited at alignment, Durchmusterung in §1, tools in §3 |
+| M3 | No 'what we learned' heading; no code-credit sentence | FIXED | Headings renamed to the rubric's words before the audit copy finished; code-credit sentence added in §3 |
+| M4 | No repository URL | OPEN | Needs the GitHub link from the team member |
+| M5 | Exact Python version | FIXED | README states 3.11.15 / 3.11.18 |
+| M6 | Runtime claims disagree | FIXED | README and notebook say under 10 s |
+| M7 | README placeholders | FIXED | Placeholders replaced with 'not recorded' |
+| M8 | starter/ described as notebooks | FIXED | Repo map says placeholder |
+| M9 | Misleading skip message | FIXED | Notebook message corrected and re-executed |
+| M10 | all tier 4.8 h vs TR-P1 | NO CHANGE | Own requirement, disclosed in README and DECISIONS; headline tier covers reproducibility |
+| M11 | 'fold by fold within a thousandth' | FIXED | 'on average within a thousandth' in script and slide notes |
+| M12 | '74 predictions before seeing results' | FIXED | 'each before its result' in script and slide 4 |

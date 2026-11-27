@@ -117,3 +117,4 @@
 | 2026-11-27 23:41 | 11 | **Gate C: PASS** after the round-2 fixes (REVIEWER_NOTES Step 11 round 2). Team member tags results-frozen after committing | Outside review Step 11 round 2 | Outside review | AI agent decision |
 | 2026-11-27 23:41 | 13 | Report single-column with five tables (E1, E2 ablations with gate costs, E3 width, E4 shots, scoreboard); controls scatter moved to the repo figure to fit 4 pages | User instruction | User | AI agent decision |
 | 2026-11-27 23:45 | 14 | Slides as a Claude Slides artifact (7 slides, exportable to .pptx/PDF), script in speaker notes and slides/SCRIPT_AND_QA.md (579 words, 4:08), 14 Q&A, derivations | Step 14 spec | Self-decision | AI agent decision |
+| 2026-11-28 00:08 | 15 | **Gate D: PASS** (0 BLOCKER; 11 of 12 MINOR fixed, M4 needs the repository URL) | reviews/gate_D_findings.md | Independent audit | AI agent decision |

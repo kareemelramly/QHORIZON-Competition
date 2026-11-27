@@ -20,7 +20,7 @@ Here is the quantum model in plain terms. Each pair of neighbouring qubits on a 
 
 ### (1:55–2:35) T Fair comparison (87 words)
 
-To make the comparison fair, every model sees the same fifteen train–test splits, and all tuning happens inside the training rows, including the scaling. I report each difference with a corrected confidence interval that accounts for overlapping training sets, and I call two models equivalent only if the whole interval sits within plus or minus 0.02 AUC. I wrote 74 predictions before seeing results and kept the wrong ones. And I built classical control kernels to test whether each quantum kernel is just a Gaussian in disguise.
+To make the comparison fair, every model sees the same fifteen train–test splits, and all tuning happens inside the training rows, including the scaling. I report each difference with a corrected confidence interval that accounts for overlapping training sets, and I call two models equivalent only if the whole interval sits within plus or minus 0.02 AUC. I wrote 74 predictions, each before its result, and kept the wrong ones. And I built classical control kernels to test whether each quantum kernel is just a Gaussian in disguise.
 
 ### (2:35–3:20) T Key numbers, both models (86 words)
 
@@ -28,7 +28,7 @@ The key numbers. The tuned RBF scores 0.908 ROC-AUC. The ten-qubit Heisenberg ke
 
 ### (3:20–4:10) W Why quantum did not win (93 words)
 
-Why didn’t quantum win? Because at the scale tuning picks, each quantum kernel is matched by a classical Gaussian kernel. Two classical kernels, whose metric I read once from the circuit, match the quantum ones fold by fold, within a thousandth. Entanglement and encoding changed nothing once the scale was tuned. Quantum kernels did struggle twice: at their default scale, minus 0.17, and under finite measurement shots, about minus 0.03. The one real design gain is cost: the projected kernel needs 133 times fewer circuits than a fidelity kernel, but exact RBF needs none.
+Why didn’t quantum win? Because at the scale tuning picks, each quantum kernel is matched by a classical Gaussian kernel. Two classical kernels, whose metric I read once from the circuit, match the quantum ones on average within a thousandth. Entanglement and encoding changed nothing once the scale was tuned. Quantum kernels did struggle twice: at their default scale, minus 0.17, and under finite measurement shots, about minus 0.03. The one real design gain is cost: the projected kernel needs 133 times fewer circuits than a fidelity kernel, but exact RBF needs none.
 
 ### (4:10–4:45) S Honest conclusion and credits (71 words)
 
@@ -42,7 +42,7 @@ So, honestly: on this data, a ten-qubit quantum kernel ties a tuned classical ke
 4. **Why MAGIC?** 10 features fit 10 qubits with no reduction, it had the largest pre-registered gap in screening (t = −5.31), and no missing values. Score 93 vs 81 (SAheart) and 70 (Phoneme).
 5. **Why the Heisenberg encoding?** It was the best of five candidates on the development rows under a rule fixed in advance, and it follows Bowles et al. 2024, the main benchmark paper. All differences between candidates were within noise.
 6. **Is the projected kernel just an RBF kernel?** Yes: an RBF on 30 quantum-measured features. The quantum part is the feature map. Our control shows that at t ≤ 0.05 an RBF on a fixed linear projection taken from the circuit matches it (−0.0007); Bowles et al. 2024 found the same resemblance.
-7. **Why did quantum lose or tie?** At the tuned scale the quantum kernels are matched by classical Gaussians with a circuit-set metric. Entanglement and encoding changed AUC by ≤ 0.01 once the scale was tuned.
+7. **Why did quantum lose or tie?** At the tuned scale the quantum kernels are matched by classical Gaussians with a circuit-set metric. Entanglement and 10-qubit encodings changed AUC by ≤ 0.01 once the scale was tuned.
 8. **Did quantum win anywhere?** Not in accuracy. Among quantum kernels the projected design needs about 133 times fewer training circuits than compute-uncompute fidelity, and is 0.03 to 0.04 AUC better at equal total shots. Exact RBF needs no shots.
 9. **Why not more than 10 qubits, or 11 as in Bowles?** The competition caps us at 10. The ring coupling keeps all 10 features, so nothing is dropped.
 10. **Would more qubits help?** Our width sweep (2 to 10) shows no trend in the tuned gap; at default scale the ZZ kernel concentrates further with width (mean off-diagonal 0.30 at 2 qubits, 0.0018 at 10), which needs more shots.

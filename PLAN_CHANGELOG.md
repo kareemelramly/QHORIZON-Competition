@@ -59,3 +59,4 @@
 | 2026-11-27 23:19 | 13 | DECISIONS 2026-11-27 23:19 | report/report.pdf, scripts/build_report.py, scripts/check_report_numbers.py, tests/test_report.py, figures/controls_side_by_side.png (titles wrapped; data unchanged, manifest OK) | Report, 4 pages |
 | 2026-11-27 23:30 | 13 | REVIEWER_NOTES Step 13 round 1 | report/report.tex, report/report.pdf, scripts/build_report.py, tests/test_report.py | LaTeX report, review applied |
 | 2026-11-27 23:45 | 14 | DECISIONS 2026-11-27 23:45 | slides/SCRIPT_AND_QA.md, deck artifact | Slides and script |
+| 2026-11-28 00:08 | 15 | REVIEWER_NOTES Gate D | README.md, report, FINDINGS.md, notebook, slides, SCRIPT_AND_QA.md | Gate D minor fixes |
