@@ -1,0 +1,69 @@
+            model     auc  auc_sd  d_vs_rbf  d_vs_rbf_lo  d_vs_rbf_hi       g_gen  bowles_d_rbf  corr_rbf  offdiag_mean  two_qubit  depth  train_s
+0             rbf  0.9079  0.0203       NaN          NaN          NaN         NaN           NaN       NaN           NaN        NaN    NaN   2.1022
+1       heis-proj  0.9038  0.0206   -0.0041      -0.0147       0.0064      3.9941           NaN       NaN           NaN       90.0   91.0  13.0609
+2        heis-fid  0.9068  0.0212   -0.0011      -0.0109       0.0087      5.2181        0.0054    0.9434        0.7433      180.0  182.0  11.3487
+3         zz-proj  0.8983  0.0251   -0.0096      -0.0192       0.0000      2.8404        0.0206    0.8445        0.9424       36.0   37.0   3.4131
+4       prod-proj  0.9074  0.0232   -0.0005      -0.0106       0.0096      2.3398        0.0042    0.9977        0.9330        0.0    1.0   2.6924
+5          zz-fid  0.9015  0.0245   -0.0065      -0.0184       0.0055      2.7868        0.0107    0.9441        0.7306       72.0   74.0   3.5539
+6       angle-fid  0.9036  0.0233   -0.0043      -0.0134       0.0048      2.2034        0.0206    0.9888        0.9126        0.0    2.0   2.6368
+7         zz-ring  0.8985  0.0224   -0.0094      -0.0189      -0.0000      2.4496        0.0113    0.9438        0.9432       80.0  128.0   5.6190
+8          z-only  0.9094  0.0203    0.0015      -0.0047       0.0078      2.0084        0.0002    0.9996        0.8432        0.0    8.0   2.3251
+9       zz-noquad  0.9014  0.0239   -0.0066      -0.0179       0.0048      2.8785        0.0101    0.9442        0.7250       72.0   74.0   3.4145
+10   zz-fixedpair  0.9075  0.0208   -0.0004      -0.0068       0.0060      2.9035        0.0023    0.9971        0.7580       72.0   74.0   3.3623
+11      zz-fid-s1  0.7338  0.0350   -0.1741      -0.2180      -0.1302  21392.1547        0.5029    0.0587        0.0018       72.0   74.0   0.7613
+12   angle-fid-s1  0.8922  0.0257   -0.0157      -0.0274      -0.0041   3493.9489        0.3848    0.6546        0.0820        0.0    2.0   0.4957
+13  amplitude-fid  0.8754  0.0218   -0.0326      -0.0441      -0.0210     49.0796        0.0124    0.9349        0.6107        0.0    2.0  15.7350
+                        sub             a        ref    mean  ci_low  ci_high       p  wins  wilcoxon_p
+0           E2a kernel type      heis-fid  heis-proj  0.0030 -0.0030   0.0091  0.3931    10      0.0946
+1   E2b encoding, projected       zz-proj  heis-proj -0.0054 -0.0195   0.0086  0.5065     8      0.3894
+2   E2b encoding, projected     prod-proj  heis-proj  0.0036 -0.0078   0.0151  0.5854    11      0.1205
+3    E2c encoding, fidelity     angle-fid     zz-fid  0.0022 -0.0051   0.0094  0.6092     9      0.3303
+4    E2c encoding, fidelity      heis-fid     zz-fid  0.0054 -0.0062   0.0169  0.4295     9      0.1205
+5     E2d entanglement (ZZ)       zz-ring     zz-fid -0.0030 -0.0096   0.0037  0.4408     3      0.0413
+6     E2d entanglement (ZZ)        z-only     zz-fid  0.0080 -0.0018   0.0177  0.1719    11      0.0151
+7          E2e ZZ pair term     zz-noquad     zz-fid -0.0001 -0.0020   0.0018  0.9244    10      0.2930
+8          E2e ZZ pair term  zz-fixedpair     zz-fid  0.0060 -0.0051   0.0172  0.3542    10      0.1070
+9           E2f input scale     zz-fid-s1     zz-fid -0.1677 -0.2113  -0.1240  0.0000     0      0.0001
+10          E2f input scale  angle-fid-s1  angle-fid -0.0114 -0.0243   0.0014  0.1396     3      0.0084
+amplitude vs twin {'a': 'amplitude-fid', 'b': 'amplitude-twin (poly-2)', 'mean': -1.470145446248831e-05, 'ci_low': -5.3155181239992796e-05, 'ci_high': 2.3752272315016174e-05, 'p': 0.5116720124846246, 'J': 15, 'wins': 0, 'wilcoxon_p': 0.17971249487899976, 'max_abs': 0.00011063170704717074}
+E2g                   a    mean  ci_low  ci_high  wins
+0    heis-proj rot7  0.0026 -0.0112   0.0163     3
+1   heis-proj rot99 -0.0119 -0.0227  -0.0010     0
+2  heis-proj perm11 -0.0034 -0.0197   0.0129     1
+VQC none - linear {'a': 'vqc-none', 'b': 'vqc', 'mean': 0.0806, 'ci_low': 0.0506, 'ci_high': 0.1106, 'p': 0.0046, 'J': 5, 'wins': 5, 'wilcoxon_p': 0.0625, 'max_abs': 0.1123}
+                         model     auc  auc_sd                                                                            selected    g_gen  g_at_1e4  bowles_d_rbf  corr_rbf
+0              heis-fid t=0.03  0.8966  0.0197                                              {"{\"scale\": 0.03, \"C\": 1000}": 15}      NaN       NaN           NaN       NaN
+1              heis-fid t=0.05  0.9074  0.0205                                              {"{\"scale\": 0.05, \"C\": 1000}": 15}      NaN       NaN           NaN       NaN
+2    heis-lin (A x, classical)  0.9079  0.0208                                                                 {"{\"C\": 10}": 15}  61.2128   20.2720        0.0264    0.8860
+3      heis-lin matched t=0.01  0.8734  0.0251                                                              {"{\"C\": 10000}": 15}      NaN       NaN           NaN       NaN
+4   heis-lin matched t=0.01 Cx  0.8987  0.0208                                                          {"{\"C\": 1000000.0}": 15}      NaN       NaN           NaN       NaN
+5      heis-lin matched t=0.03  0.8969  0.0207                                                              {"{\"C\": 10000}": 15}      NaN       NaN           NaN       NaN
+6   heis-lin matched t=0.03 Cx  0.9112  0.0198                                  {"{\"C\": 100000.0}": 14, "{\"C\": 1000000.0}": 1}      NaN       NaN           NaN       NaN
+7      heis-lin matched t=0.05  0.9111  0.0200                                                              {"{\"C\": 10000}": 15}      NaN       NaN           NaN       NaN
+8   heis-lin matched t=0.05 Cx  0.9105  0.0199                                    {"{\"C\": 10000.0}": 13, "{\"C\": 100000.0}": 2}      NaN       NaN           NaN       NaN
+9       heis-lin matched t=0.1  0.9123  0.0217                                                               {"{\"C\": 1000}": 15}      NaN       NaN           NaN       NaN
+10            heis-proj t=0.01  0.8746  0.0252                                             {"{\"scale\": 0.01, \"C\": 10000}": 15}   2.2064    2.5552        0.0232    0.8769
+11         heis-proj t=0.01 Cx  0.9054  0.0197                                         {"{\"scale\": 0.01, \"C\": 1000000.0}": 15}      NaN       NaN           NaN       NaN
+12            heis-proj t=0.03  0.9049  0.0199                                             {"{\"scale\": 0.03, \"C\": 10000}": 15}   2.1248    2.4471        0.0218    0.8787
+13         heis-proj t=0.03 Cx  0.9096  0.0222  {"{\"scale\": 0.03, \"C\": 100000.0}": 14, "{\"scale\": 0.03, \"C\": 10000.0}": 1}      NaN       NaN           NaN       NaN
+14            heis-proj t=0.05  0.9112  0.0206                                             {"{\"scale\": 0.05, \"C\": 10000}": 15}   1.9909    2.2799        0.0188    0.8810
+15         heis-proj t=0.05 Cx  0.9112  0.0206                                           {"{\"scale\": 0.05, \"C\": 10000.0}": 15}      NaN       NaN           NaN       NaN
+16             heis-proj t=0.1  0.9038  0.0206             {"{\"scale\": 0.1, \"C\": 1000}": 9, "{\"scale\": 0.1, \"C\": 100}": 6}   3.9941    4.4056        0.0099    0.8875
+                             a                    b    mean  ci_low  ci_high  wins  max_abs
+0       heis-lin matched t=0.1      heis-proj t=0.1  0.0086  0.0003   0.0168    13   0.0275
+1              heis-proj t=0.1                  rbf -0.0041 -0.0147   0.0064     6   0.0194
+2      heis-lin matched t=0.05     heis-proj t=0.05 -0.0002 -0.0053   0.0049     8   0.0104
+3   heis-lin matched t=0.05 Cx  heis-proj t=0.05 Cx -0.0007 -0.0055   0.0040     8   0.0104
+4             heis-proj t=0.05                  rbf  0.0033 -0.0078   0.0144     9   0.0242
+5          heis-proj t=0.05 Cx                  rbf  0.0033 -0.0078   0.0144     9   0.0242
+6              heis-fid t=0.05                  rbf -0.0005 -0.0093   0.0083     6   0.0128
+7      heis-lin matched t=0.03     heis-proj t=0.03 -0.0079 -0.0138  -0.0021     2   0.0149
+8   heis-lin matched t=0.03 Cx  heis-proj t=0.03 Cx  0.0016 -0.0048   0.0079     7   0.0203
+9             heis-proj t=0.03                  rbf -0.0031 -0.0170   0.0109     6   0.0295
+10         heis-proj t=0.03 Cx                  rbf  0.0017 -0.0104   0.0137     8   0.0238
+11             heis-fid t=0.03                  rbf -0.0113 -0.0229   0.0003     3   0.0341
+12     heis-lin matched t=0.01     heis-proj t=0.01 -0.0012 -0.0030   0.0005     4   0.0034
+13  heis-lin matched t=0.01 Cx  heis-proj t=0.01 Cx -0.0067 -0.0110  -0.0024     1   0.0140
+14            heis-proj t=0.01                  rbf -0.0333 -0.0531  -0.0134     1   0.0743
+15         heis-proj t=0.01 Cx                  rbf -0.0025 -0.0137   0.0086     5   0.0202
+figures written

@@ -36,7 +36,7 @@ ENCODINGS = ("angle", "zonly", "zz", "amplitude", "heisenberg")
 
 class FeatureMap:
     def __init__(self, encoding, n_features, reps=2, entanglement="linear", pair_mode="full",
-                 trotter_layers=3, trainable=False):
+                 trotter_layers=3, trainable=False, rot_seed=None):
         if encoding not in ENCODINGS:
             raise ValueError(f"unknown encoding {encoding}")
         self.encoding, self.d = encoding, int(n_features)
@@ -50,7 +50,8 @@ class FeatureMap:
         self.reps, self.entanglement, self.pair_mode = reps, entanglement, pair_mode
         self.L, self.trainable = trotter_layers, trainable
         self.wires = list(range(self.n))
-        self.rot = np.random.default_rng(ROT_SEED).uniform(0, 2 * np.pi, (self.n, 3))
+        self.rot_seed = ROT_SEED if rot_seed is None else int(rot_seed)
+        self.rot = np.random.default_rng(self.rot_seed).uniform(0, 2 * np.pi, (self.n, 3))
         self.dev = qml.device("default.qubit", wires=self.n)
 
     # ---- circuit ----
@@ -201,14 +202,15 @@ class QuantumKernelSearch(BaseEstimator, ClassifierMixin):
 
     def __init__(self, encoding="heisenberg", kernel="projected", scale_grid=(0.2, 0.5, 1, 2, 4),
                  C_grid=(0.1, 1, 10, 100, 1000), reps=2, entanglement="linear", pair_mode="full",
-                 inner_seed=5151, shots=None, shot_seed=0, W=None):
+                 inner_seed=5151, shots=None, shot_seed=0, W=None, rot_seed=None):
         self.encoding, self.kernel, self.scale_grid, self.C_grid = encoding, kernel, scale_grid, C_grid
+        self.rot_seed = rot_seed
         self.reps, self.entanglement, self.pair_mode = reps, entanglement, pair_mode
         self.inner_seed, self.shots, self.shot_seed, self.W = inner_seed, shots, shot_seed, W
 
     def _fmap(self, d):
         return FeatureMap(self.encoding, d, reps=self.reps, entanglement=self.entanglement,
-                          pair_mode=self.pair_mode, trainable=self.W is not None)
+                          pair_mode=self.pair_mode, trainable=self.W is not None, rot_seed=self.rot_seed)
 
     def _rng(self, Z, s, tag):
         """Shot-noise seed that differs per fold (training-data fingerprint), scale and role."""
@@ -291,23 +293,79 @@ C_GRID = (0.1, 1, 10, 100, 1000)
 T_GRID = (0.1, 0.2, 0.5, 1, 2)   # shifted one step past the 0.2 edge at Step 7 (edge rule: 8/15 folds selected 0.2); was (0.2, 0.5, 1, 2, 4)
 S_ZZ = (0.003, 0.01, 0.03, 0.1, 0.3)
 S_ANGLE = (0.3, 0.6, 1, 1.5, 2)
+S_ANGLE2 = (0.15, 0.3, 0.6, 1, 1.5)   # Step 8 edge rule: s = 0.3 (bottom) in 10/15 folds for angle-fid and prod-proj
 SPECS = {
     # C grid shifted one step up at Step 7 (edge rule: C = 1000 selected in 9/15 folds on the second grid); t cap of one shift reached
     "heis-proj": dict(encoding="heisenberg", kernel="projected", scale_grid=T_GRID, C_grid=(1, 10, 100, 1000, 10000)),
     "heis-fid": dict(encoding="heisenberg", kernel="fidelity", scale_grid=T_GRID),
     "zz-fid": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ),
     "zz-proj": dict(encoding="zz", kernel="projected", scale_grid=S_ZZ),
-    "zz-ring": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, entanglement="ring"),
+    "zz-ring": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, entanglement="ring", C_grid=(1, 10, 100, 1000, 10000)),   # Step 8 edge rule: C = 1000 in 8/15
     "z-only": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, entanglement="none"),
     "zz-noquad": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, pair_mode="noquad"),
     "zz-fixedpair": dict(encoding="zz", kernel="fidelity", scale_grid=S_ZZ, pair_mode="fixed"),
-    "angle-fid": dict(encoding="angle", kernel="fidelity", scale_grid=S_ANGLE),
-    "prod-proj": dict(encoding="angle", kernel="projected", scale_grid=S_ANGLE),
+    "angle-fid": dict(encoding="angle", kernel="fidelity", scale_grid=S_ANGLE2),
+    "prod-proj": dict(encoding="angle", kernel="projected", scale_grid=S_ANGLE2),
     "zz-fid-s1": dict(encoding="zz", kernel="fidelity", scale_grid=(1.0,)),
     "angle-fid-s1": dict(encoding="angle", kernel="fidelity", scale_grid=(1.0,)),
     "amplitude-fid": dict(encoding="amplitude", kernel="fidelity", scale_grid=(1.0,),
                           C_grid=tuple(np.logspace(-2, 4, 25))),
 }
+
+
+def heisenberg_jacobian(n, rot_seed=None, h=1e-4):
+    """A = d(phi)/d(u) at u = 0 for the Heisenberg map, where phi = the 3n single-qubit Pauli features and
+    u = t * x (every data gate angle is (t/L) x_j, so phi depends on t and x only through t * x).
+    Central differences, step h. For small t: phi(x) ~ phi(0) + t A x."""
+    fm = FeatureMap("heisenberg", n, rot_seed=rot_seed)
+    E = np.vstack([h * np.eye(n), -h * np.eye(n)])
+    P = pauli_features(fm.states(E, 1.0), n)
+    return ((P[:n] - P[n:]) / (2 * h)).T          # (3n, n)
+
+
+class HeisLinearControl(BaseEstimator, ClassifierMixin):
+    """Classical control for the small-t limit of heis-proj (Step 7 outside review, Q3):
+    features A x with A = heisenberg_jacobian, then the same projected-kernel step exp(-gamma0 ||A(x - x')||^2)
+    with gamma0 from the (inner-)training rows, and the same C grid and inner CV as heis-proj.
+    No quantum simulation at fit or predict time: A is a fixed 30 x 10 matrix."""
+
+    def __init__(self, C_grid=(1, 10, 100, 1000, 10000), rot_seed=None, inner_seed=5151, t_match=None):
+        """t_match: if set, gamma is fixed to gamma0(Pauli features at t_match) * t_match^2 from the
+        (inner-)training rows, the small-t effective bandwidth of heis-proj at that t (Step 8 follow-up)."""
+        self.C_grid, self.rot_seed, self.inner_seed, self.t_match = C_grid, rot_seed, inner_seed, t_match
+
+    def _gamma(self, F, Z):
+        if self.t_match is None:
+            return gamma0(F)
+        fm = FeatureMap("heisenberg", Z.shape[1], rot_seed=self.rot_seed)
+        return gamma0(pauli_features(fm.states(Z, self.t_match), Z.shape[1])) * self.t_match ** 2
+
+    def fit(self, Z, y):
+        from sklearn.metrics import roc_auc_score
+        Z, y = np.asarray(Z, float), np.asarray(y)
+        self.A_ = heisenberg_jacobian(Z.shape[1], self.rot_seed)
+        F = Z @ self.A_.T
+        self.param_grid = {"C": list(self.C_grid)}
+        splits = list(StratifiedKFold(5, shuffle=True, random_state=self.inner_seed).split(Z, y))
+        sc = {C: [] for C in self.C_grid}
+        for itr, iva in splits:
+            g = self._gamma(F[itr], Z[itr]); Ktr, Kva = projected_gram(F[itr], F[itr], g), projected_gram(F[iva], F[itr], g)
+            for C in self.C_grid:
+                sc[C].append(roc_auc_score(y[iva], SVC(kernel="precomputed", C=C).fit(Ktr, y[itr]).decision_function(Kva)))
+        self.C_ = max(self.C_grid, key=lambda C: np.mean(sc[C]))
+        self.best_params_ = {"C": self.C_}
+        self.F_train_, self.gamma_ = F, self._gamma(F, Z)
+        self.K_train_ = projected_gram(F, F, self.gamma_)
+        self.svc_ = SVC(kernel="precomputed", C=self.C_).fit(self.K_train_, y)
+        self.classes_ = self.svc_.classes_
+        self.n_params = int(np.sum(self.svc_.n_support_))
+        return self
+
+    def decision_function(self, Z):
+        return self.svc_.decision_function(projected_gram(np.asarray(Z, float) @ self.A_.T, self.F_train_, self.gamma_))
+
+    def predict(self, Z):
+        return (self.decision_function(Z) > 0).astype(int)
 
 
 def factory(name, **over):

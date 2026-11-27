@@ -209,3 +209,50 @@ Final E1 rows: heis-proj on the third grid (t ∈ {0.1 … 2}, C ∈ {1 … 10�
 | H1(b) (descriptive, H1(b′)) | VQC scores ≥ 0.02 below the kernel model | VQC − heis-proj = −0.121 [−0.153, −0.090], 0/15 folds; VQC − RBF = −0.125 | Holds, but the VQC has 1 setting vs 25: not budget-matched, no significance claim |
 | Reviewer H1 (relative part) | VQC closer to LogReg than to RBF | VQC 0.783: 0.092 below LogReg, 0.125 below RBF | Holds, but below both; the absolute range 0.81 to 0.84 was too high (different sample, see Step 4 note) |
 | H1 (reviewer, ZZ within ±0.01 of RBF) | n/a: the headline model is heis-proj; ZZ is tested in E2 | | not scored here |
+
+## Revision 5 (2026-11-27 11:18 EET, Step 7 outside review; appended before any Step 8 run)
+Diagnostic added: heis-proj at fixed t ∈ {0.01, 0.03, 0.05, 0.1} (C tuned on heis-proj's grid), all 15 E1 folds, with g_gen at each t; and a classical control (`HeisLinearControl`): features A·x with A the 30 × 10 Jacobian of the Pauli features at t = 0 (seed-2026 rotations), the same γ₀ step and C grid. Feature-level check already seen before the predictions (random inputs, not the data): relative error of the linear approximation 0.077 at t = 0.01, 0.38 at 0.05, 0.73 at 0.1.
+| ID | Prediction | Made by |
+|---|---|---|
+| D7(a) | heis-proj AUC stays flat or rises slightly as t falls from 0.1 to 0.01 | Outside reviewer; agent agrees (γ₀ = 1/(30·Var φ) cancels the t² factor, so the kernel has a finite t → 0 limit) |
+| D7(b) | g_gen falls toward 1 to 3 as t falls | Outside reviewer |
+| D7(b′) | g_gen stays between 3 and 5 at every t: the limit kernel uses the metric AᵀA, not RBF's isotropic one, so it stays a fixed distance from the tuned RBF | Agent (low to moderate) |
+| D7(c) | The linear control matches heis-proj within 0.005 AUC at t ≤ 0.05 | Outside reviewer; agent agrees for t = 0.01 only (linearisation error 0.38 at t = 0.05) |
+| D7(d) | The linear control matches heis-proj at its selected t = 0.1 within 0.01 AUC | Agent (low: the feature-level error at t = 0.1 is large, but the AUC may still agree) |
+| D7(e) | t = 0.1 fixed with C tuned reproduces E1 heis-proj exactly (E1 chose t = 0.1 in 15/15 folds) | Agent (sanity check; high) |
+
+### D7 results seen, then Revision 5b (2026-11-27 11:31 EET; post-hoc, labelled; before the follow-up runs)
+- **Seen:** heis-proj at fixed t (15 folds, C ∈ {1 … 10⁴}): t = 0.1: 0.9038 (identical to E1, D7(e) confirmed); t = 0.05: 0.9112; t = 0.03: 0.9049; t = 0.01: 0.8746. C = 10⁴ (the edge) in 15/15 folds for every t ≤ 0.05. Linear control (γ₀ on A·x): 0.9079, C = 10 in 15/15.
+- **Why the reviewer's and my reading failed:** γ₀ is set from the pooled variance of the Pauli features, dominated by their fixed offsets, so it does not rescale with t. The heis-proj kernel at small t ≈ exp(−γ₀·t²·‖A(x − x′)‖²): an RBF on A·x whose bandwidth is set by t.
+- **Follow-up (post-hoc diagnostic, never a headline):** for each t ∈ {0.01, 0.03, 0.05, 0.1}, the linear control with γ fixed per fold to γ₀(t)·t² (γ₀ from that fold's quantum training features), and both heis-proj and the matched control on an extended C grid {10², …, 10⁶} (C was edge-bound).
+| ID | Prediction | Made by |
+|---|---|---|
+| D8(a) | The γ-matched linear control is within 0.005 AUC of heis-proj at t = 0.01 and 0.03 (same C grid) | Agent (moderate to high) |
+| D8(b) | At t = 0.1 the matched control differs from heis-proj by more than at t = 0.01 (linearisation error 0.73), but by < 0.01 | Agent (low) |
+| D8(c) | With C up to 10⁶, heis-proj at t = 0.01 recovers to within 0.01 of its t = 0.05 value | Agent (moderate) |
+
+## Step 8 outcomes (E2 and the small-t diagnostic; 2026-11-27 13:08 EET; appended, no prediction edited)
+All on the 15 E1 folds unless stated. ΔAUC with 90% Nadeau–Bengio CI.
+| ID | Prediction | Result | Verdict |
+|---|---|---|---|
+| H2(a) | Tuned ZZ vs tuned angle within 0.02 | angle-fid − zz-fid = +0.0022 [−0.0051, +0.0094] | **Confirmed** |
+| H2(b) | At s = 1, ZZ trails angle by > 0.05 (quantile pipeline) | zz-fid-s1 0.7338 vs angle-fid-s1 0.8922: −0.158; zz at s = 1 vs tuned: −0.168 [−0.211, −0.124]; mean off-diagonal 0.0018 | **Confirmed** |
+| H2(c) | Ring vs linear < 0.01 | −0.0030 [−0.0096, +0.0037] (ring after its C shift; −0.0006 before) | **Confirmed** |
+| H2(d) | Amplitude kernel = poly-2 twin within 0.005 | max per-fold |Δ| 0.00011, same C selected | **Confirmed** (TR-T8 passes) |
+| H2(e) | VQC entanglement none vs linear < 0.02 | none − linear = **+0.081** [+0.051, +0.111], 5/5 folds (seed 2026; 1 setting each) | **Refuted**: removing entanglement helped the VQC |
+| H2(f) | Tuned angle Gram corr > 0.98 with RBF at matched γ = s²/4 | median 0.999999 (min 0.9995) | **Confirmed** |
+| H2(g) | heis-proj vs product twin |Δ| < 0.01 | prod-proj − heis-proj = +0.0036 [−0.0078, +0.0151] (prod-proj after its s shift) | **Confirmed on the point estimate**; the CI is wider than ±0.01 |
+| H2(h) | E2g changes < 0.013 | rot7 +0.0026, rot99 −0.0119 [−0.0227, −0.0010], perm11 −0.0034 (5 folds) | **Confirmed, narrowly**: rot99 is just inside and its CI excludes 0 |
+| Reviewer H2 | ZZ and angle Gram corr > 0.98 at tuned scale | 0.946 (fold 0, zz s = 0.03 vs angle s = 0.3; one fold) | **Refuted** (one fold) |
+| Reviewer H2 | Ring vs linear within 0.005 | −0.0030 | **Confirmed** |
+| D5 on the experiment rows | Pair term changes the Gram but not AUC | zz-fixedpair: Gram corr 0.96 with zz-fid (fold 0), ΔAUC +0.0060 [−0.0051, +0.0172]; zz-noquad: Gram corr 1.000, ΔAUC −0.0001 | **Confirmed**: the data-dependent entangling term is present but unused |
+| D7(a) | heis-proj AUC flat or rising as t falls | E1 C grid: 0.904, 0.911, 0.905, 0.875 (t = 0.1 to 0.01; C at 10⁴ edge for t ≤ 0.05); C ≤ 10⁶: 0.904, 0.911, 0.910, 0.905 | **Confirmed only with C extended**; the t = 0.01 drop was C-limited |
+| D7(b) | g falls to 1 to 3 (reviewer) | 3.99 (t = 0.1), 1.99, 2.12, 2.21 | **Confirmed** |
+| D7(b′) | g stays 3 to 5 (agent) | as above | **Refuted** |
+| D7(c) | Plain linear control (γ₀ on A·x) within 0.005 of heis-proj at t ≤ 0.05 | control 0.9079 vs 0.9112 / 0.9049 / 0.8746 | **Refuted at t = 0.01** (the plain control's bandwidth is not heis-proj's; see D8) |
+| D7(d) | Plain control within 0.01 of heis-proj at t = 0.1 | +0.0041 | **Confirmed** |
+| D7(e) | t = 0.1 fixed reproduces E1 | identical per fold | **Confirmed** |
+| D8(a) | Bandwidth-matched control within 0.005 at t = 0.01 and 0.03 | E1 C grid: t = 0.01 −0.0012, t = 0.03 −0.0079; C ≤ 10⁶: t = 0.03 +0.0016, t = 0.01 −0.0067 (both arms at C = 10⁶ edge); t = 0.05: −0.0002 / −0.0007 | **Mixed**: holds wherever neither arm is C-edge-bound (t = 0.05 both grids, t = 0.03 C ≤ 10⁶, t = 0.01 E1 grid); fails where C binds |
+| D8(b) | At t = 0.1 matched control differs more than at 0.01, but < 0.01 | +0.0086 [+0.0003, +0.0168]: the classical control is slightly better | **Confirmed** |
+| D8(c) | With C ≤ 10⁶, heis-proj at t = 0.01 recovers to within 0.01 of t = 0.05 | 0.9054 vs 0.9112 (−0.0058) | **Confirmed** |
+- **Bearing on the headline (E1):** heis-proj at fixed t = 0.05 (seen on test folds; not a tuning) scores 0.9112, ΔAUC vs RBF +0.0033 [−0.0078, +0.0144]. The capped headline understates heis-proj by about 0.007 AUC, and the equivalence with RBF holds either way.

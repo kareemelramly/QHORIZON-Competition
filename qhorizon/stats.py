@@ -60,3 +60,38 @@ def geometric_difference(K_Q, K_C, lambdas=None, g_tra_max=0.045):
             g_gen = np.sqrt(np.linalg.norm(sQ @ sC @ R2 @ sC @ sQ, 2))
             best = dict(g_gen=float(g_gen), g_tra=float(g_tra), lam=float(lam), sqrt_N=float(np.sqrt(N)))
     return best
+
+
+def geometric_difference_fast(K_Q, K_C, lambdas=None, g_tra_max=0.045, report_at=(1e-5, 1e-4, 1e-3), eig_C=None):
+    """Same quantity as geometric_difference, computed from one eigendecomposition of K_C:
+    ||sQ (K_C+l)^-2 sQ|| = ||D^1/2 V^T K_Q V D^1/2|| with D = diag(1/(w+l)^2) (and w/(w+l)^2 for g_gen),
+    so no matrix square root or inverse is needed per lambda. Also returns g_gen at fixed lambdas (report_at).
+    eig_C: optional precomputed (w, V) of the trace-normalised K_C."""
+    N = len(K_Q)
+    KQ = K_Q * N / np.trace(K_Q)
+    if eig_C is None:
+        KC = K_C * N / np.trace(K_C)
+        w, V = np.linalg.eigh((KC + KC.T) / 2)
+    else:
+        w, V = eig_C
+    w = np.maximum(w, 0)
+    G = V.T @ ((KQ + KQ.T) / 2) @ V
+    top = lambda d: float(np.linalg.eigvalsh(np.sqrt(d)[:, None] * G * np.sqrt(d)[None, :])[-1])
+    lambdas = np.logspace(-14, 1, 76) if lambdas is None else lambdas
+    best = None
+    for lam in lambdas:
+        g_tra = lam * np.sqrt(max(top(1.0 / (w + lam) ** 2), 0))
+        if g_tra < g_tra_max:
+            best = dict(g_gen=float(np.sqrt(max(top(w / (w + lam) ** 2), 0))), g_tra=float(g_tra), lam=float(lam), sqrt_N=float(np.sqrt(N)))
+    if best is None:
+        best = dict(g_gen=float("nan"), g_tra=float("nan"), lam=float("nan"), sqrt_N=float(np.sqrt(N)))
+    for lam in report_at:
+        best[f"g_at_{lam:g}"] = float(np.sqrt(max(top(w / (w + lam) ** 2), 0)))
+    return best
+
+
+def bowles_d(G, Gp):
+    """Bowles et al. 2024 (arXiv:2403.07059, Sec. VI C): rescale both Grams to [0, 1], then
+    d = sum_ij (G_ij - G'_ij)^2 / |G|, |G| = number of entries. 0 = identical, 1 = maximally different."""
+    r = lambda A: (A - A.min()) / (A.max() - A.min()) if A.max() > A.min() else A * 0
+    return float(np.mean((r(G) - r(Gp)) ** 2))

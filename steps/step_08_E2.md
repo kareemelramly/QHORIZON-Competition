@@ -1,4 +1,5 @@
-Version: 6
+Version: 7
+Changed in Step 8: Step 7 review diagnostic (t sweep, linear control) and post-hoc D8; edge-rule shifts for angle-fid, prod-proj, zz-ring; heis-fid fixed-t sweep; VQC none on seed 2026
 Changed in Step 0: state that qml.specs depth is logical (no hardware transpilation), so a lower bound
 Changed in Step 2: factors are encoding {angle, ZZ, Heisenberg} and kernel {fidelity, projected}; ZZ data-dependent-pair diagnostics; angle-RBF Gram correlation
 Changed in Step 2: product-projected twin control (Bowles' open question); repeat zz-fixedpair on the experiment pool before using 'present but unused'

@@ -272,3 +272,35 @@ Result: RBF 0.9079, heis-proj 0.9038 (final grid), LogReg 0.8749, KNN 0.8676, VQ
 Edge rule fired twice for heis-proj (t 8/15, then C 9/15); t = 0.1 now at the bottom edge in 15/15 folds (cap reached, reported). Predictions scored in PREDICTIONS.md: H1′(a), H1′(c), H1′(d) confirmed on the final grid; P5 refuted on the point estimate.
 Impact Check (Step 7): EXPERIMENT_PLAN.md §0 heis grids (PLAN_CHANGELOG 2026-11-27 11:05); the shifted t grid is shared by every Heisenberg arm in Step 8. E1 classical rows recomputed identically under the new code version. No RERUN NEEDED for passed steps; Step 8 E2a to E2g must use the shifted grids (qhorizon/quantum_kernels.py already does).
 Open: reviewer's answers to Q1 to Q7 (reviews/step_07_review_questions.md).
+
+### Round 1 (2026-11-27 11:18): outside review of Step 7 (reviews/step_07_outside_review.md, saved verbatim)
+| # | Comment | Point | Decision | Evidence / action |
+|---|---|---|---|---|
+| 1 | Q1 [FIX] | Disclose total configurations explored per model | ACCEPTED | heis-proj 75 (3 grids; grid 3 changed nothing), RBF 50 (2 grids), LogReg and KNN 25, VQC 1. Added to EXPERIMENT_PLAN.md §0 and the report table |
+| 2 | Q1 | Leave KNN k = 49 and RBF C = 1000 (2/15 each) alone | ACCEPTED | Already the decision |
+| 3 | Q2 | Final grid headline, flip worded with its direction | ACCEPTED, one change | The reviewer's sentence says t = 0.1 is "where the circuit is closest to a classical RBF". That is a hypothesis until the Step 8 control runs; the report uses it only if D7 confirms it. A feature-level check shows the linear approximation is poor at t = 0.1 (relative error 0.73) and good only near t = 0.01 (0.077) |
+| 4 | Q3 [IDEA] | Add t = 0.01, g at every t, and the AᵀA linear control | ACCEPTED | Run on all 15 folds (not only seed 2026; it is cheap). Predictions recorded first (PREDICTIONS.md Revision 5, D7(a) to (e)), including a disagreement on g (reviewer: falls to 1 to 3; agent: stays 3 to 5) |
+| 5 | Q3 | Mechanism: γ₀ adapts, so the t² factor cancels | **REVERSED at 2026-11-27 11:31 (was 'ACCEPTED (checked)'; my check was wrong)** | γ₀ = 1/(30·Var φ) uses the pooled variance over all 30 features, which is dominated by the spread of the features' fixed offsets φ(0): fold 0, t = 0.01: pooled var 0.318, within-feature var 0.00014; γ₀ = 0.105 at t = 0.01 and 0.122 at t = 0.1. So γ₀ barely moves and the effective RBF bandwidth on A·x is γ₀·t². t acts as a bandwidth knob. The rest of the row's text below is superseded | γ₀ = 1/(30·Var φ) is computed from training features, and φ − φ(0) ∝ t at small t, so γ₀·t² is constant: the kernel has a finite t → 0 limit, exp(−‖A(x − x′)‖²/(30·Var(Ax))) |
+| 6 | Q4 [FIX] | State that the classical ceiling (TR-B2) is the head-to-head RBF | ACCEPTED | MAGIC needed no feature reduction; one line in the report and the table |
+| 7 | Q4 | Role column and a rule line under the pair | ACCEPTED | results/e1_summary.csv gets a `role` column; report table follows |
+| 8 | Q4 | heis-proj vs LogReg gain comes from the RBF stage | ACCEPTED as conditional | Worded only if D7(c, d) hold |
+| 9 | Q5 [FIX] | "5% contamination rate" is the wrong term | ACCEPTED; one number corrected | Use "false-positive rate". The reviewer's "around 15%" is the hadron share of accepted events at the default threshold (heis-proj 310/2142 = 14.5%, RBF 324/2171 = 14.9%). At FPR 0.05 the hadron share is about 5% (0.05·0.347 / (0.05·0.347 + 0.482·0.653) = 5.2%) |
+| 10 | Q5 | Suggested replacement sentence | ACCEPTED | Adopted as the E1 report sentence |
+| 11 | Q5 [IDEA] | Default-threshold specificity vs matched-FPR TPR reproduces the Yu et al. pattern | ACCEPTED (checked) | Specificity 731/1041 = 0.702 vs 717/1041 = 0.689; precision 0.855 vs 0.851; at matched FPR 0.05 RBF accepts more gammas (0.505 vs 0.482). One report sentence |
+| 12 | Q6 | g reading: worst-case sample-complexity factor ~g² ≈ 16, not "RBF matches exactly" | ACCEPTED | Wording changed |
+| 13 | Q6 | g at three λ per fold | ACCEPTED | g at λ = 1e-5, 1e-4, 1e-3 for every Step 8 kernel, including heis-proj at t = 0.1 (the E1 model) |
+| 14 | Q6 | One classical kernel suffices for the "no advantage" direction | ACCEPTED | Huang's criterion needs large g against every classical kernel; small g against one rules it out. Stated |
+| 15 | Q6 [IDEA] | Grid-1 g = 213 with worse AUC: far from classical is not better | ACCEPTED | Report sentence |
+| 16 | Q7 | Constant-model baseline on the loss figure | ALREADY DONE | figures/e1_vqc_loss.png has the 0.645 line (0.545 is 15.5% below it) |
+| 17 | Q7 | Separate the threshold effect from ranking (TPR at FPR 0.05: 0.254 vs 0.482) | ACCEPTED | Report sentence |
+| 18 | Q7 | Gap labelled descriptive, with cost (46.5 s vs 13.1 s per fold, 3.5×) | ACCEPTED | VQC CI moved to the appendix with the label "descriptive, not budget-matched" |
+Impact Check (Step 7 round 1): EXPERIMENT_PLAN.md §0 (configurations explored), §2 E2 (diagnostic added). New code: stats.geometric_difference_fast (matches the original to 1e-11 on a test Gram), stats.bowles_d, FeatureMap/QuantumKernelSearch rot_seed (default unchanged, checked), heisenberg_jacobian, HeisLinearControl. E1 numbers unchanged. No RERUN NEEDED.
+
+## Step 8: E2 encoding and kernel-type ablation
+### Pre-step notes
+(none)
+Built (2026-11-27 13:08): scripts/step08_e2.py, step08_diag2.py, step08_analyze.py; results/e2_*, e2g_*, e2t_*, e2_summary.csv, e2_paired.json, e2_tsweep.csv; figures/e2_ablation.png, e2_tsweep.png, e2_circuits.txt. New code: stats.geometric_difference_fast, stats.bowles_d; FeatureMap rot_seed; heisenberg_jacobian; HeisLinearControl (t_match).
+Result: every structural factor within ±0.01 at tuned scale; z-only (no entanglement) is the best quantum kernel (0.9094 vs RBF 0.9079); s = 1 ZZ loses 0.168. Amplitude = poly-2 twin (max |Δ| 1.1e-4). E2g within 0.013 (rot99 −0.0119). VQC without entanglement +0.081 (5 folds). Small-t limit: heis-proj = classical RBF on A·x with bandwidth γ₀·t² (matched within 0.002 at t = 0.05); fixed t = 0.05 gives 0.9112.
+Self-correction: Step 7 round 1 row 5 reversed (γ₀ does not cancel t²).
+Impact Check (Step 8): EXPERIMENT_PLAN.md §0 grids (PLAN_CHANGELOG 2026-11-27 13:08); E3 reuses E2 arms at n = 10 with the shifted grids; E3 must use the extended C grid when t or s is small (C-edge seen here). E1 unchanged. No RERUN NEEDED for passed steps.
+Open: reviewer's answers to reviews/step_08_review_questions.md.
