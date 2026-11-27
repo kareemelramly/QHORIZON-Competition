@@ -49,3 +49,10 @@
 | 2026-11-27 11:04 | 7 | DECISIONS 2026-11-27 11:04 rows 1-4 | EXPERIMENT_PLAN.md §0, steps/step_07_E1.md, qhorizon/quantum_kernels.py | heis t grid and heis-proj C grid shifted by the edge rule; scale of the shared t grid for heis-fid |
 | 2026-11-27 11:18 | 8 | REVIEWER_NOTES Step 7 round 1 | EXPERIMENT_PLAN.md §0, §2 E2 | configurations explored disclosed; t-sweep + linear control diagnostic |
 | 2026-11-27 13:08 | 8 | DECISIONS 2026-11-27 13:08 rows 1-2 | EXPERIMENT_PLAN.md §0, qhorizon/quantum_kernels.py | angle-fid/prod-proj s grid {0.15…1.5}; zz-ring C grid {1…10⁴}; heis-fid fixed-t sweep; D8 follow-up |
+| 2026-11-27 13:19 | 9 | REVIEWER_NOTES Step 8 round 1 | EXPERIMENT_PLAN.md §2 E3 | width-scaled grids; shots arms |
+| 2026-11-27 14:22 | 9 | DECISIONS 2026-11-27 14:22 row 1 | scripts/step09_e3.py (grid shifts), EXPERIMENT_PLAN.md §1 budget | E3 edge-rule shifts; compute total disclosed |
+| 2026-11-27 14:58 | 10 | REVIEWER_NOTES Step 9 round 1 rows 2-4, 6, 8-10 | EXPERIMENT_PLAN.md §0, §2 E4 | RECOMPUTE tiers; E4 shots cut to the 100-shot level + equal-total arm + spectral check + clip diagnostics; rot-seed retest at t = 0.05 |
+| 2026-11-27 14:58 | 10 | REVIEWER_NOTES Step 9 round 1 | steps/step_10_E4.md v5→v6, steps/step_12_notebook.md | tiers and checksum manifest for the notebook; E4 scope as above |
+| 2026-11-27 15:56 | 10 | Step 10 results | EXPERIMENT_PLAN.md §1 budget | Step 10 compute ≈ 55 min (E4 shots 24, trainable kernel 21 (finite-difference gradients, plan said 2.5), E6 1, diagnostics and rot-seed retest 9); cumulative ≈ 4.4 h |
+| 2026-11-27 17:26 | 11 | DECISIONS 2026-11-27 17:26 rows 1-2 | FINDINGS.md (now rendered), report/FINDINGS.tmpl.md, results/MANIFEST.sha256, scripts/step11_*.py, render_findings.py, make_manifest.py | Gate C artefacts; Step 11 compute 23 min (cumulative ≈ 4.8 h) |
+| 2026-11-27 17:52 | 12 | DECISIONS 2026-11-27 17:52 rows 1-2 | notebooks/main.ipynb, scripts/build_main_notebook.py, README.md, tests/test_main_notebook.py | Notebook, tiers, README. Measured in the workspace: off 5 s, headline 247 s (max AUC diff 1.1e-16). Judging-laptop timing not yet measured |

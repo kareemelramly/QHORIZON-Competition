@@ -1,0 +1,47 @@
+fold 2026/0 s=0.03 k=17 exact 0.8699 trunc 0.8016 noisy@s 0.8404 (C 1) | 4s
+fold 2026/1 s=0.01 k=7 exact 0.9025 trunc 0.8436 noisy@s 0.8463 (C 1) | 7s
+fold 2026/2 s=0.03 k=17 exact 0.9281 trunc 0.8893 noisy@s 0.8653 (C 1) | 10s
+fold 2026/3 s=0.01 k=7 exact 0.8795 trunc 0.8377 noisy@s 0.8095 (C 1) | 14s
+fold 2026/4 s=0.03 k=18 exact 0.9278 trunc 0.8832 noisy@s 0.8696 (C 1) | 18s
+fold 2027/0 s=0.03 k=18 exact 0.9091 trunc 0.8548 noisy@s 0.8541 (C 1) | 22s
+fold 2027/1 s=0.03 k=18 exact 0.9179 trunc 0.8967 noisy@s 0.8684 (C 1) | 26s
+fold 2027/2 s=0.03 k=17 exact 0.8525 trunc 0.8286 noisy@s 0.8286 (C 1) | 30s
+fold 2027/3 s=0.03 k=17 exact 0.9323 trunc 0.8973 noisy@s 0.8939 (C 1) | 34s
+fold 2027/4 s=0.03 k=17 exact 0.9046 trunc 0.8437 noisy@s 0.8487 (C 1) | 38s
+fold 2028/0 s=0.03 k=17 exact 0.8734 trunc 0.8242 noisy@s 0.7880 (C 1) | 42s
+fold 2028/1 s=0.03 k=17 exact 0.9084 trunc 0.8730 noisy@s 0.8460 (C 1) | 46s
+fold 2028/2 s=0.03 k=17 exact 0.9247 trunc 0.8929 noisy@s 0.8908 (C 1) | 50s
+fold 2028/3 s=0.03 k=18 exact 0.9092 trunc 0.8938 noisy@s 0.8960 (C 1) | 54s
+fold 2028/4 s=0.03 k=18 exact 0.8821 trunc 0.8362 noisy@s 0.8588 (C 1) | 58s
+{
+ "auc_exact": 0.9014621548381918,
+ "auc_trunc": 0.859772605238918,
+ "auc_noisy_fixed_s": 0.8536221971781216,
+ "noise_norm": 0.7021624303340398,
+ "k_kept": 16.0,
+ "auc_trunc_minus_auc_noisy_fixed_s": {
+  "mean": 0.0061504080607963935,
+  "lo": -0.014193520386418636,
+  "hi": 0.026494336508011425
+ },
+ "auc_trunc_minus_auc_exact": {
+  "mean": -0.04168954959927411,
+  "lo": -0.056755130174517464,
+  "hi": -0.026623969024030754
+ },
+ "auc_exact_minus_auc_noisy_fixed_s": {
+  "mean": 0.04783995766007051,
+  "lo": 0.02794650052691727,
+  "hi": 0.06773341479322374
+ }
+}
+    n     t  lin_err_median
+0   4  0.10          0.7254
+1   4  0.05          0.3771
+2   4  0.03          0.2276
+3   4  0.01          0.0759
+4  10  0.10          0.7093
+5  10  0.05          0.3706
+6  10  0.03          0.2238
+7  10  0.01          0.0743
+DONE

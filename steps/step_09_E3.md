@@ -1,4 +1,5 @@
-Version: 5
+Version: 6
+Changed in Step 9: width-scaled grids (Step 8 review), shots arms tuned under noise, edge-rule shifts per width, Fisher-metric control and VQC loss check as side runs
 Changed in Step 1: MAGIC has 10 native features, so the sweep reaches 10; reduction method for n < 10 fixed in Step 3
 Changed in Step 2: E3 runs on ZZ-fid (concentration mechanism) and heis-proj (headline); feature order by univariate AUC inside each fold
 Changed in Step 2: projected vs fidelity concentration compared at the same finite shot budget as well as exactly (exact comparison favours projected by construction); cite Thanasilp et al. 2024

@@ -256,3 +256,86 @@ All on the 15 E1 folds unless stated. ΔAUC with 90% Nadeau–Bengio CI.
 | D8(b) | At t = 0.1 matched control differs more than at 0.01, but < 0.01 | +0.0086 [+0.0003, +0.0168]: the classical control is slightly better | **Confirmed** |
 | D8(c) | With C ≤ 10⁶, heis-proj at t = 0.01 recovers to within 0.01 of t = 0.05 | 0.9054 vs 0.9112 (−0.0058) | **Confirmed** |
 - **Bearing on the headline (E1):** heis-proj at fixed t = 0.05 (seen on test folds; not a tuning) scores 0.9112, ΔAUC vs RBF +0.0033 [−0.0078, +0.0144]. The capped headline understates heis-proj by about 0.007 AUC, and the equivalence with RBF holds either way.
+
+## Revision 6 (2026-11-27 13:19 EET, Step 8 outside review; appended before any E3 run)
+E3 grid rule fixed now: s, t grids × √(10/n); RBF γ grid × 10/n. Shots arms: zz-fid tuned and heis-proj tuned at 1000 shots per circuit (fidelity: per Gram entry; projected: per Pauli basis), tuned under noise.
+| ID | Prediction | Made by |
+|---|---|---|
+| H3(h) | At n = 10 with 1000 shots, heis-proj (tuned under shots) loses > 0.01 AUC against its exact version, and its selected t rises (t > 0.1 in more than half the folds) | Outside reviewer |
+| H3(h′) | At n = 10 with 1000 shots, zz-fid (tuned) loses < 0.01 AUC against exact | Agent (moderate) |
+| H3(i) | With scaled grids, no tuned arm hits a grid edge in more than half the folds at any width | Agent (low to moderate) |
+| D9 | Fisher-metric RBF control matches zz-fid within 0.003 AUC (reviewer); within 0.005 (agent, because 2 reps make F position-dependent) | Reviewer / agent |
+| D10 | The linear control built from rotation seed 99's A drops by about 0.012 vs seed 2026's on the seed-2026 folds (reviewer); agent: same sign, within 0.005 of the quantum drop | Reviewer / agent |
+| D11 | The entangled VQC ends with a higher final training loss than the CNOT-free one (trainability) rather than a similar loss (inductive bias) | Agent (moderate); the reviewer gave the test |
+
+## Step 9 outcomes (E3 and side checks; 2026-11-27 14:22 EET; appended, no prediction edited)
+Final rows after the edge rule (grid-1/2 rows in results/e3_grid1_*.csv). ΔAUC vs RBF on the same n features, 15 folds.
+| ID | Prediction | Result | Verdict |
+|---|---|---|---|
+| H3(a) | At s = 1 the mean off-diagonal ZZ kernel falls with every width step, roughly geometrically | 0.304, 0.084, 0.023, 0.0065, 0.0018 (n = 2 to 10; about ×0.27 per 2 qubits) | **Confirmed** |
+| H3(b) | At s = 1 the ZZ shortfall vs RBF grows with n (Spearman ρ > 0.8) | −0.134, −0.179, −0.150, −0.168, −0.174; ρ = 0.40 | **Refuted**: the shortfall is already −0.134 at n = 2, where the kernel is not concentrated (off-diagonal 0.30) |
+| H3(c) | Tuned s falls with n; ZZ within 0.02 of RBF at every n | selected s 0.022, 0.047, 0.039, 0.034, 0.030; ΔAUC −0.002, +0.000, −0.008, −0.008, −0.007 | **First part refuted at n = 2, holds for n ≥ 4; second part confirmed** |
+| H3(d) | n = 10, s = 1: > 10⁴ shots per entry for 10% relative SE | 55,640 | **Confirmed** |
+| H3(e) | Tuned scale, n = 10: < 10³ shots | 37 | **Confirmed**, but see H3(h′): this criterion understates the shots needed |
+| H3(f) | Tuned ZZ scale ∝ 1/√n | for n ≥ 4 the selection stays on the same grid position (0.03·√(10/n)), so it follows √(10/n); n = 2 one step lower | **Confirmed for n ≥ 4** (partly by construction of the grid rule) |
+| H3(g) | Projected off-diagonal spread decays more slowly than zz-fid's at default settings; its advantage at 10 qubits shrinks at fixed shots | heis-proj t = 1 off-diagonal mean 0.34 to 0.27 (n = 4 to 10) vs zz-fid s = 1 0.084 to 0.0018; heis-proj − zz-fid: +0.0023 exact, −0.0010 at 1000 shots | **Confirmed** |
+| H3(h) | 1000 shots: heis-proj loses > 0.01 and its t rises | −0.031 [−0.049, −0.014]; t = 0.5 in 10/15 folds (exact: 0.1 in 15/15) | **Confirmed** |
+| H3(h′) | 1000 shots: zz-fid loses < 0.01 | −0.028 [−0.044, −0.012]; selected s rises 0.03 → 0.1 and C falls to 1 in 15/15 | **Refuted** |
+| H3(i) | Scaled grids: no tuned arm at an edge in > half the folds | 9 arms triggered the edge rule (heis-proj t at n = 4, 6, 8 exact and shots; zz-fid C at n = 2, 4; RBF γ and C at n = 4) | **Refuted**: heis-proj wants *smaller* t at small n, the opposite of the √(10/n) rule |
+| D9 | Fisher-metric RBF control within 0.003 (reviewer) / 0.005 (agent) of zz-fid | +0.0006 [−0.0042, +0.0054] | **Confirmed** (point estimate within both) |
+| D10 | Control from rot-99's A drops ≈ 0.012 (reviewer); same sign within 0.005 of the quantum drop (agent) | control rot99 −0.0051, rot7 −0.0058 (quantum: −0.0119, +0.0026) | **Refuted, both**: at t = 0.1 the linear limit does not explain the seed sensitivity (linearisation error 0.73 there) |
+| D11 | Entangled VQC ends with a higher training loss (trainability) | final loss 0.545 (entangled) vs 0.486 (CNOT-free); constant model 0.645; gradient norm 0.126 vs 0.207 | **Confirmed**: underfitting, not inductive bias |
+
+
+## Revision 7 (2026-11-27 14:58 EET, Step 9 outside review; appended before any Step 10 run)
+All at n = 10, seed-2026 or 15-fold as stated. Shots arms are tuned under noise as in E3.
+| ID | Prediction | Made by |
+|---|---|---|
+| H4(b′) | zz-fid at 100 shots loses clearly more than at 1000 shots (−0.034): per-entry σ ≈ 0.044, noise floor 2σ√N ≈ 2.5 | Reviewer |
+| H4(b″) | zz-fid at 100 shots: ΔAUC vs exact ≈ −0.07 (range −0.04 to −0.12). heis-proj at 100 shots: ≈ −0.06 (range −0.03 to −0.11) | Agent (moderate) |
+| H4(c) | heis-proj's selected t rises again at 100 shots (more folds at t ≥ 0.5 than at 1000 shots) | Reviewer; agent agrees |
+| H4(d) | fidelity at 7 shots (the same total shots as projected at 1000): AUC ≈ 0.75 (range 0.60 to 0.82) | Agent (moderate) |
+| H4(e) | Noisy fidelity Gram: minimum eigenvalue ≈ −0.8 at 1000 shots and ≈ −2.5 at 100 shots (≈ −2σ√N); clipping removes ≈ 1.4% (1000) and ≈ 4.5% (100) of the Frobenius norm | Agent (low to moderate) |
+| H4(f) | Spectral truncation (λ > 2σ√N on the exact Gram) gives an AUC within 0.015 of the 1000-shot noisy AUC (0.874), i.e. the shot loss is the loss of small eigen-directions | Reviewer's hypothesis; agent 55% |
+| H4(g) | The projected kernel's shot saving holds: 3N vs N(N−1)/2 circuits = 133× for the training Gram (arithmetic) | Reviewer |
+| H4(h) | Trained kernel: training-subsample alignment rises, test-fold AUC change ≤ +0.005, CI includes 0 (as H4(a)) | Agent (moderate) |
+| H6(c) | RBF spectral clustering ARI < 0.1, so H6(a) is uninformative (as the plan says) | Agent (low to moderate) |
+| D12 | At n = 2, s = 1 the mean kernel value against input distance is non-monotone (rises again at large distance): aliasing | Reviewer; agent 70% |
+| D13 | Linearisation error ‖φ(x) − φ(0) − tAx‖/‖tAx‖ at t = 0.1 is at least 1.5× larger at n = 4 than at n = 10 | Reviewer's lead hypothesis; agent 50% |
+| D14 | t*·‖A‖ (selected t times ‖A‖_F/√n) is constant across n within ±30% | Reviewer's second hypothesis; agent 40% |
+| D15 | Rotation-seed control at matched t = 0.05: AUC range across seeds 7, 99, 2026 stays ≤ 0.01 (the linear limit still does not explain the quantum seed spread of 0.014) | Agent 60% |
+
+
+## Step 10 outcomes (2026-11-27 15:56 EET; appended, no prediction edited)
+Seeds and folds as stated; n = 10; ΔAUC against the kernel's own exact version unless noted; 90% Nadeau-Bengio CI.
+| ID | Prediction | Result | Verdict |
+|---|---|---|---|
+| H4(a) | Trained kernel does not beat tuned fixed ZZ by > 0.01 | +0.0004 [−0.0155, +0.0163], 5 folds; alignment on the subsample 0.0078 → 0.0380; centred alignment on all training rows 0.066 → 0.135 | **Confirmed** |
+| H4(b) | Fixed tuned ZZ loses < 0.01 at 1000 shots and < 0.03 at 100 | −0.028 at 1000, −0.040 at 100 | **Refuted** (both) |
+| H4(b′) | 100 shots lose clearly more than 1000 (reviewer) | zz-fid −0.040 vs −0.028: difference −0.012 [−0.031, +0.008]; heis-proj −0.045 vs −0.031: −0.014 [−0.030, +0.003] | **Not confirmed**: direction right, not distinguishable at 15 folds |
+| H4(b″) | zz-fid ≈ −0.07 (−0.04 to −0.12); heis-proj ≈ −0.06 (−0.03 to −0.11) at 100 shots | −0.040 [−0.062, −0.017]; −0.045 [−0.069, −0.020] | **zz-fid refuted** (just below the range), **heis-proj confirmed** (low end) |
+| H4(c) | heis-proj t rises again at 100 shots | t = 0.5 in 14/15 and 1 in 1/15 (1000 shots: t ≥ 0.5 in 10/15; exact 0.1 in 15/15) | **Confirmed** |
+| H4(d) | Fidelity at 7 shots ≈ 0.75 (0.60 to 0.82) | 0.832 (C = 0.01 or 0.1 in 15/15); −0.070 [−0.090, −0.049] | **Refuted** (better than predicted): heavy regularisation keeps most of the AUC |
+| H4(e) | Noisy fidelity Gram min eigenvalue ≈ −0.8 (1000) and −2.5 (100); clipping removes 1.4% and 4.5% | −0.39 and −1.36 (7 shots −5.5); clipping 2.0%, 7.7% (7 shots 29.6%). Projected Grams PSD (min eigenvalue ≥ 0), no clipping | **Refuted numerically** (eigenvalue half, clipping 1.5× larger): I used σ at the exact-optimal scale (K̄ = 0.73) but the noisy fit tunes to s = 0.1, where the measured noise norm is 0.48 |
+| H4(f) | Truncating the exact Gram at the noise floor gives an AUC within 0.015 of the noisy AUC | at the noisy fit's s = 0.1: truncated 0.8791 vs noisy 0.8736 (+0.0055 [−0.0011, +0.0121]). At the exact-optimal s: truncated 0.8598 vs noisy-at-that-s 0.8536 (+0.0062 [−0.0142, +0.0265]); exact 0.9015 | **Confirmed**, with the decomposition in DECISIONS (Findings draft E4) |
+| H4(g) | 3N vs N(N−1)/2 circuits: 133× | 133.2× (training), 159.9× with test rows; equal totals: projected better by 0.041 [0.015, 0.066] (fidelity 7 shots vs projected 1000) and 0.031 [0.013, 0.048] (fidelity 1000 vs projected 133,000) | **Confirmed** |
+| H4(h) | Alignment rises, test AUC change ≤ +0.005 | as H4(a) | **Confirmed** |
+| H6(c) | RBF spectral ARI < 0.1 (H6(a) uninformative) | RBF 0.0008, heis-proj −0.0012, zz-fid tuned 0.0028, zz-fid s = 1 −0.0057, k-means 0.0006 | **Confirmed**: H6(a) uninformative; H6(b) holds only trivially |
+| D12 | Kernel vs distance non-monotone at n = 2, s = 1 | mean K 0.50 (d = 0.3) → 0.25 (d ≈ 1.1 to 1.3) → 0.33 (d ≈ 2.1) → 0.25 (d = 3.1); tuned s monotone (0.9993 → 0.9683) | **Confirmed** (modest: rise of 0.08 over the trough) |
+| D13 | Linearisation error ≥ 1.5× larger at n = 4 than n = 10 at t = 0.1 | 0.725 vs 0.709 (ratio 1.02); same at t = 0.05, 0.03, 0.01 | **Refuted** |
+| D14 | t*·‖A‖ constant across n (±30%) | 0.184, 0.168, 0.144, 0.250 (n = 4, 6, 8, 10) | **Not evaluable**: t* at n = 4, 6, 8 is the grid's bottom edge by construction (0.05·√(10/n)), and n = 10 sits at the t = 0.1 cap |
+| D15 | Rot-seed control at t = 0.05 varies ≤ 0.01 across seeds | grid 1 (C to 1e4, edge 5/5): range 0.016; grid 2 (C to 1e5, still edge-bound): 0.9073, 0.9037, 0.9081, range 0.0044 | **Inconclusive**: result depends on the C grid, both edge-bound |
+| (mine, Step 9 Q3) | Within-feature sd of the Pauli features is larger at smaller n | 0.121, 0.112, 0.123, 0.108 at t = 0.1 (n = 4, 6, 8, 10) | **Refuted** |
+
+## Revision 8 (2026-11-27 17:03 EET, Step 11 Gate C stability check; written before scripts/step11_stability.py ran)
+One extra outer seed (2029, 5 folds, same 1000 rows, new partitions, final grids). 5 folds have about √3 times the 15-fold standard error, so the criteria are:
+- **Flip (sign):** a 15-fold Δ whose 90% CI excluded 0 has the opposite sign on seed 2029.
+- **Flip (equivalence):** a 15-fold Δ reported "within ±0.01" has |Δ| > 0.025 on seed 2029.
+- **Flip (shots):** a shot loss vs own exact version of ≥ 0.02 at 15 folds is < 0.005 on seed 2029.
+- Anything else is "stable". Agent's prediction: no conclusion flips (moderate); the most likely to move is heis-proj vs RBF on E1 (Δ −0.004, CI ±0.011), because its grid-1 verdict differed.
+
+## Step 11 outcome (2026-11-27 17:26 EET; appended, no prediction edited)
+| ID | Prediction | Result | Verdict |
+|---|---|---|---|
+| Revision 8 | No conclusion flips on seed 2029 (5 folds) | 0 of 20 checks flip (results/s11_stability.csv). Largest moves: heis-proj 100 shots vs exact −0.045 → −0.057; zz-fid 1000 shots −0.028 → −0.036; heis-proj vs RBF −0.004 → −0.001. z-only minus zz-fid's seed-2029 CI excludes 0 (+0.0072 [+0.0007, +0.0137]); at 15 folds it did not | **Confirmed** |
+The full scoreboard of every pre-registered prediction (agent and reviewer) is FINDINGS.md §4.

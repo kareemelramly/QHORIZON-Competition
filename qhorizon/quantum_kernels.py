@@ -371,3 +371,61 @@ class HeisLinearControl(BaseEstimator, ClassifierMixin):
 def factory(name, **over):
     kw = dict(SPECS[name]); kw.update(over)
     return lambda: QuantumKernelSearch(**kw)
+
+
+def fisher_metric(fm, x, s, h=1e-4):
+    """Quantum Fisher (Fubini-Study) metric F_ij = 4 Re(<d_i psi|d_j psi> - <d_i psi|psi><psi|d_j psi>) of the
+    encoding at input x and scale s, by central differences of the statevector. Fidelity ~ exp(-1/4 D^T F D)."""
+    d = len(x)
+    E = np.vstack([x, x + h * np.eye(d), x - h * np.eye(d)])
+    S = fm.states(E, s)
+    psi, dpsi = S[0], (S[1:d + 1] - S[d + 1:]) / (2 * h)
+    G = np.conj(dpsi) @ dpsi.T
+    b = np.conj(dpsi) @ psi
+    return 4 * np.real(G - np.outer(b, np.conj(b)))
+
+
+class FisherRBFControl(BaseEstimator, ClassifierMixin):
+    """Classical control for a fidelity kernel (Step 8 outside review, Q1): SVM on exp(-1/4 D^T F(s) D), with F the
+    quantum Fisher metric of the encoding at the training-row mean; same (scale, C) grid and inner CV as the quantum arm.
+    Quantum simulation is used only to compute the 10 x 10 matrix F per scale."""
+
+    def __init__(self, encoding="zz", scale_grid=(0.003, 0.01, 0.03, 0.1, 0.3), C_grid=(0.1, 1, 10, 100, 1000),
+                 reps=2, entanglement="linear", pair_mode="full", inner_seed=5151):
+        self.encoding, self.scale_grid, self.C_grid = encoding, scale_grid, C_grid
+        self.reps, self.entanglement, self.pair_mode, self.inner_seed = reps, entanglement, pair_mode, inner_seed
+
+    def _L(self, Z, s):
+        fm = FeatureMap(self.encoding, Z.shape[1], reps=self.reps, entanglement=self.entanglement, pair_mode=self.pair_mode)
+        F = fisher_metric(fm, Z.mean(0), s)
+        w, V = np.linalg.eigh((F + F.T) / 2)
+        return (V * np.sqrt(np.maximum(w, 0))).T            # F = L^T L
+
+    def fit(self, Z, y):
+        from sklearn.metrics import roc_auc_score
+        Z, y = np.asarray(Z, float), np.asarray(y)
+        self.param_grid = {"scale": list(self.scale_grid), "C": list(self.C_grid)}
+        splits = list(StratifiedKFold(5, shuffle=True, random_state=self.inner_seed).split(Z, y))
+        best = None
+        for s in self.scale_grid:
+            P = Z @ self._L(Z, s).T
+            K = projected_gram(P, P, 0.25)
+            for C in self.C_grid:
+                sc = np.mean([roc_auc_score(y[iva], SVC(kernel="precomputed", C=C).fit(K[np.ix_(itr, itr)], y[itr]).decision_function(K[np.ix_(iva, itr)]))
+                              for itr, iva in splits])
+                if best is None or sc > best[0]:
+                    best = (sc, s, C)
+        _, self.scale_, self.C_ = best
+        self.best_params_ = {"scale": self.scale_, "C": self.C_}
+        self.L_ = self._L(Z, self.scale_)
+        self.P_train_ = Z @ self.L_.T
+        self.K_train_ = projected_gram(self.P_train_, self.P_train_, 0.25)
+        self.svc_ = SVC(kernel="precomputed", C=self.C_).fit(self.K_train_, y)
+        self.classes_ = self.svc_.classes_; self.n_params = int(np.sum(self.svc_.n_support_))
+        return self
+
+    def decision_function(self, Z):
+        return self.svc_.decision_function(projected_gram(np.asarray(Z, float) @ self.L_.T, self.P_train_, 0.25))
+
+    def predict(self, Z):
+        return (self.decision_function(Z) > 0).astype(int)

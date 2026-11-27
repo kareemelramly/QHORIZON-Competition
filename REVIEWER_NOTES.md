@@ -304,3 +304,89 @@ Result: every structural factor within ±0.01 at tuned scale; z-only (no entangl
 Self-correction: Step 7 round 1 row 5 reversed (γ₀ does not cancel t²).
 Impact Check (Step 8): EXPERIMENT_PLAN.md §0 grids (PLAN_CHANGELOG 2026-11-27 13:08); E3 reuses E2 arms at n = 10 with the shifted grids; E3 must use the extended C grid when t or s is small (C-edge seen here). E1 unchanged. No RERUN NEEDED for passed steps.
 Open: reviewer's answers to reviews/step_08_review_questions.md.
+
+### Round 1 (2026-11-27 13:19): outside review of Step 8 (reviews/step_08_outside_review.md, saved verbatim)
+| # | Comment | Point | Decision | Evidence / action |
+|---|---|---|---|---|
+| 1 | Q1 [FIX] | Reason for "present but unused" is the small-difference (Fubini–Study) expansion, not "constant part dominates" | ACCEPTED, one qualification | Fidelity ≈ exp(−¼ΔᵀFΔ) for small Δ is standard. Qualification: our ZZ map has 2 reps with Hadamards between them, so the "constant part cancels exactly for one rep" argument does not carry over exactly, and F is position-dependent. Tested below rather than asserted |
+| 2 | Q1 [IDEA] | Fisher-metric classical control for zz-fid | ACCEPTED (Step 9 side run) | F computed numerically (statevector finite differences) at the training-fold mean and the fold's selected s; SVM on exp(−¼ΔᵀFΔ), same C grid, 15 folds. Predictions recorded first (Revision 6) |
+| 3 | Q1 | z-only Wilcoxon p = 0.015 vs CI including 0 | ACCEPTED | Wording: "not significant by the primary test; Wilcoxon nominally < 0.05, ignoring fold overlap" |
+| 4 | Q2 | Proposed wording with t = 0.03 to 0.05 and the t = 0.1 sentence | ACCEPTED | Adopted verbatim for the report |
+| 5 | Q3 [FIX] | Give +0.007 over headline and +0.003 vs RBF; say it is the best of four on test folds (optimistic) | ACCEPTED | Adopted verbatim |
+| 6 | Q4 | Training loss, not gradient norms, separates underfitting from inductive bias | ACCEPTED | Side check in Step 9 (cached loss curves; no new run) |
+| 7 | Q4 [IDEA] | CNOT-free VQC with Σwᵢ⟨Zᵢ⟩ is additive in the features, so LogReg level (0.872 vs 0.875) is expected | ACCEPTED (checked) | With product states each ⟨Zᵢ⟩ depends on xᵢ only, so the readout is a sum of per-feature functions. Report sentence adopted |
+| 8 | Q5 | Report the rot-seed range, note 1 of 3 excluding 0 is near chance | ACCEPTED | Adopted |
+| 9 | Q5 [IDEA] | Rotation seed = random metric AᵀA; control from seed 99's A should drop by ≈ 0.012 | ACCEPTED (Step 9 side run) | Linear control with rot seeds 7, 99, 2026, matched t = 0.1, seed-2026 folds |
+| 10 | Q6 [FIX] | Width-scaled grids | ACCEPTED | Rule (fixed before E3): s and t grids × √(10/n); RBF γ grid × 10/n (same distance argument: ‖Δ‖² grows with n); 25 configurations each; n = 10 unchanged so E1/E2 rows are reused exactly |
+| 11 | Q6 [FIX] | Shot noise vs signal at small t | ACCEPTED (checked) | Within-feature sd at t = 0.01 is √0.00014 = 0.012; a Pauli estimate from 1000 shots has sd √((1 − ⟨P⟩²)/1000) ≤ 0.032. Ratio table adopted; prediction recorded |
+| 12 | Q6 | C up to 10⁶ | REVISED | The E3 quantum arms keep their n = 10 C grids (zz-fid 0.1 to 10³, heis-proj 1 to 10⁴) so that n = 10 reuses E1/E2 exactly, as pre-registered. The edge rule covers any width where C binds. The C-edge problem in Step 8 arose at *fixed* small t, not in tuned arms |
+| 13 | Q6 | Large-C runtime | ACCEPTED | Fit time per fold logged; E3 compute measured against the cap |
+| 14 | Q6 | n = 2 Heisenberg | ALREADY DECIDED | Gate A (EXPERIMENT_PLAN.md §2 E3): heis-proj runs at n ∈ {4, 6, 8, 10} only; the code raises for n < 3 |
+Impact Check (Step 8 round 1): EXPERIMENT_PLAN.md §2 E3 (grid scaling rule). No RERUN NEEDED.
+
+## Step 9: E3 width sweep and concentration
+### Pre-step notes
+(none)
+Built (2026-11-27 14:22): evaluate.TopN (pre-registered top-n rule inside fit); quantum_kernels.fisher_metric, FisherRBFControl; scripts/step09_e3.py, step09_side.py, step09_analyze.py; results/e3_folds.csv, e3_scores.csv, e3_summary.csv, e3_concentration.csv, e3_runtime.csv, e3_grid1_*.csv, step09_vqc_loss_check.json; figures/e3_width.png, e3_runtime.png.
+Result: tuned quantum kernels track RBF at every width; default-scale ZZ loses 0.13 to 0.18 at every width, not growing with n though concentration falls 170-fold; 1000 shots cost ≈ 0.03 AUC at n = 10 for both kernels. Fisher control matches zz-fid (+0.0006). VQC entangled underfits (loss 0.545 vs 0.486).
+Concentration trend vs accuracy trend: **they do not match** at default scale (step file review question 1); stated plainly in the findings draft.
+Impact Check (Step 9): E4 (shots part) can reuse the E3 shots arms at n = 10 (1000 shots done); E4 needs only the 100-shot level, and must tune under noise as E3 did. Budget overrun disclosed (EXPERIMENT_PLAN.md §1). No RERUN NEEDED for passed steps.
+Open: reviewer's answers to reviews/step_09_review_questions.md.
+
+
+### Round 1 (2026-11-27 14:58): outside review of Step 9 (reviews/step_09_outside_review.md, saved verbatim)
+| # | Comment | Point | Decision | Evidence / action |
+|---|---|---|---|---|
+| 1 | Q1 | At s = 1 the ZZ kernel is periodic (pair angle up to ≈ 20 rad wraps), so it fails by aliasing, not flatness; concentration is a symptom | ACCEPTED as a hypothesis, check added | n = 2 is not concentrated (off-diagonal mean 0.30) yet loses 0.134, which fits aliasing. Check in Step 10: mean kernel value against input distance at n = 2, s = 1 (non-monotone = aliasing). H3(b) stays refuted on the flat shortfall from n = 2, not on ρ = 0.40 (5 widths cannot decide) |
+| 2 | Q2 [IDEA] | Spectral truncation: exact Gram with eigencomponents λ > 2σ√N kept, SVM on it; if AUC matches the noisy-Gram AUC the shots only destroy small eigen-directions | ACCEPTED | Step 10, all 15 folds, n = 10 zz-fid. Test rows use K_test V_k V_kᵀ (the same truncated feature map). Prediction recorded first (Revision 7). Also the spectrum comparison from the Step 9 positions |
+| 3 | Q2 [IDEA] | Report the O(N) vs O(N²) shot count (133×) | ACCEPTED, extended | Training Gram: 319,600 vs 2,400 circuits. Test rows add N_test × N_train = 160,000 vs 600. An equal-total-shots arm is added: fidelity at 7 shots (same total as projected at 1000). Disclosed simplification: each Pauli estimate is drawn independently, whereas one measured shot string gives all 10 qubits at once, so features within a basis are correlated on hardware |
+| 4 | Q3 | Two checks for the t-vs-width reversal: linearisation error at n = 4 vs 10, and t·‖A‖ constant across n | ACCEPTED | Both from stored quantities; my within-feature-sd check added. If none holds the report says "unexplained" |
+| 5 | Q4 [FIX] | Headline sentence rewritten; add the "37 shots" line | ACCEPTED, one qualification | Numbers verified against results/e3_summary.csv (−0.0343 [−0.0506, −0.0180]; −0.0353 [−0.0549, −0.0158]; shortfall −0.134 to −0.179; tuned |Δ| ≤ 0.0084). Qualification: the heis-proj control matches within 0.002 only where C is not at its edge (Step 8), so the sentence says that |
+| 6 | Q5 [FIX] | TR-P1 needs tiers, not disclosure | ACCEPTED | RECOMPUTE ∈ {off, headline, all} (EXPERIMENT_PLAN.md §0). Measured in the workspace: headline tier (E1 RBF + heis-proj, 15 folds) = 3.8 min of fit time; full recompute ≈ 3.5 h. Laptop timing is Step 12. The cause is owned in the disclosure (part of the overrun is diagnostics requested in reviews, including mine). Caches carry a checksum manifest (the config key hashes the package source, so it changes with any code edit; the notebook must not rely on it) |
+| 7 | Q5 | Cut E6 and the E4 trainable kernel now | DECLINED, with evidence | The cut list fires when behind schedule. The kit window for Step 10 starts Fri 18:30; this step started at 14:55. Cost: E6 ≈ 2 min, trainable kernel ≈ 10 min measured below, 5 folds. E6 was a standing request from the user. H6(a) cannot mislead: it counts only if RBF ARI > 0.1 (pre-registered). The trainable kernel is the question about the QHack 2021 winners' method that a reader will ask, and its failure is itself a result. They are the first two items cut at Gate C if time is short. E4 shots are cut to the 100-shot level as you said (the 1000-shot rows are re-run only for the clip diagnostics) |
+| 8 | Q6 [FIX] | Score the rotation-seed control as refuted, as a hypothesis, since it ran at t = 0.1 | ACCEPTED, retest added | Retest of the classical control at matched t = 0.05 for rot seeds 7, 99, 2026 (seed-2026 folds), about 3 min. Prediction first |
+| 9 | Q6 [FIX] | Check shot noise is applied to test-vs-train entries | ALREADY SO | QuantumKernelSearch.test_gram → _gram draws Binomial per test×train entry (fidelity) and noisy Pauli features for test rows (projected, own seed tag). A unit test now proves it (tests/test_shots_test_entries.py) |
+| 10 | Q6 | Report non-PSD handling under shots | ACCEPTED | min eigenvalue, number of negative eigenvalues and clipped Frobenius mass per fold, at 100 and 1000 shots |
+| 11 | Q6 | Predictions for the 100-shot level | RECORDED | Revision 7 (reviewer's three, plus mine) |
+| 12 | Q6 | VQC: use the training-loss comparison with the 0.645 constant line | ACCEPTED | Report item |
+| 13 | closing | Put the two confirmed classical controls side by side in one figure | ACCEPTED | figures/controls_side_by_side.png (Step 10) |
+Impact Check (Step 9 round 1): EXPERIMENT_PLAN.md §0 (RECOMPUTE tiers), §2 E4 (100-shot level, equal-total arm, spectral check, clip diagnostics), §2 E3 notes; steps/step_10_E4.md v6; steps/step_12_notebook.md (tiers, checksum manifest). No RERUN NEEDED for passed steps.
+
+Correction (2026-11-27 15:56): row 5 above says the headline numbers were "verified against results/e3_summary.csv" as −0.0343 and −0.0353. Those are the Δ against RBF (columns d_rbf), not the shot loss against each kernel's own exact version (columns d_exact: −0.0279 [−0.0437, −0.0120] and −0.0312 [−0.0490, −0.0135]). The reviewer's sentence says "lose about 0.03 AUC", which is the d_exact reading. The report uses d_exact for "loses … from shots" and d_rbf only for "against RBF". Both are in the table of the Step 10 questions file.
+
+## Step 10: E4 (shots, trainable kernel), E6 clustering, diagnostics
+### Pre-step notes
+Step 9 review decided first (round 1 above); predictions Revision 7 written before any run.
+Built (2026-11-27 15:56): qhorizon/trainable.py (AlignmentTrainedZZ); scripts/step10_e4_shots.py, step10_e4_trainable.py, step10_e6.py, step10_checks.py, step10_checks2.py, step10_side.py, step10_analyze.py; tests/test_shots_test_entries.py (47 tests pass, 129 s); results/e4_*.csv, e4t_*.csv, e4_shots_summary.csv, e4_trainable_summary.json, e4_accounting.json, e4_spectral_truncation*.csv, e4_width_checks.csv, e4_linearisation_vs_t.csv, e6_*.csv, step10_checks*.json/log; figures/e4_shots.png, e4_alignment.png, e4_aliasing_n2.png, e6_ari.png, controls_side_by_side.png.
+Edge rule applied: zz-fid shots100 (C = 0.1 bottom in 12/15), heis-proj shots100 (C = 1 bottom in 14/15), zz-fid shots7 (C = 0.1 in 15/15): C grid one step down; AUC unchanged to 0.0001 to 0.0006 (grid-1 rows kept; shots7 still at C = 0.01 in 8/15: cap, reported as a bound). Rotation-seed control at t = 0.05: C = 1e4 in 5/5 folds, one shift up (10 to 1e5): still at the edge in 5/5, 4/5, 2/5 folds (cap, bound).
+Result: 100 shots cost zz-fid −0.040 and heis-proj −0.045 against their exact versions (1000 shots: −0.028, −0.031); 100 vs 1000 not significant. At equal total shots the projected kernel is better by 0.041 [0.015, 0.066] (fidelity at 7 shots vs projected at 1000) and by 0.031 [0.013, 0.048] (fidelity at 1000 vs projected at 133,000). Spectral check confirms the small-eigen-direction mechanism, with a decomposition (forced move to coarser kernel 0.020 + residual noise 0.0075). Trained kernel: +0.0004 [−0.0155, +0.0163] vs fixed (5 folds). E6: every method ARI ≈ 0.
+Impact Check (Step 10): headline sentence for E4 changes to d_exact numbers (above); H3(e) criterion (37 shots) stays reported with the spectral explanation; compute total updated (EXPERIMENT_PLAN.md §1); E1 to E3 unchanged. No RERUN NEEDED for passed steps.
+Open: reviewer's answers to reviews/step_10_review_questions.md.
+
+### Round 1 (2026-11-27 17:04): outside review of Step 10 (reviews/step_10_outside_review.md, saved verbatim)
+| # | Comment | Point | Decision | Evidence / action |
+|---|---|---|---|---|
+| 1 | Q1 [FIX] | Shot finding worded as "noise limits how fine a kernel can be"; retreat ≈ 70% of the loss | ACCEPTED | 0.020 / 0.028 = 71% (results/e4_spectral_truncation.csv, e4_shots_summary.csv). Adopted in FINDINGS.md F4 |
+| 2 | Q2 | Claim limited to quantum kernels, three qualifiers, exact RBF beats both under shots | ACCEPTED, one change | Qualifiers adopted. The randomized-measurement scaling is "from memory" in the review; FINDINGS.md says only "against compute-uncompute; other estimators untested". The literature claim is checked with a source in Step 13 before it appears in the report. "Cheapest quantum kernel is also the one closest to classical" adopted |
+| 3 | Q3 | Confirm C choice, step count/lr, class rescaling | CONFIRMED, all three | (i) C: inner CV on the trained kernel (trainable.py: QuantumKernelSearch with W, scale fixed, C over the grid). (ii) 30 steps, lr 0.05 written into EXPERIMENT_PLAN.md §2 E4 at Gate A (04:44) and never changed; there was no planning run on experiment rows (the 30 s estimate was the Step 3 benchmark on dev rows). (iii) class rescaling uses the 150-row subsample's own class counts |
+| 4 | Q3 [FIX] | Wording with the power limit and the "training narrowed the kernel" link | ACCEPTED | Adopted in F5. The narrowing (off-diagonal 0.82 → 0.64) is a measured fact; "a trained kernel would cost more shots" is labelled an inference (not measured) |
+| 5 | Q4 | E6: one line under limitations, table in the appendix | ACCEPTED | Pre-registered, so reported |
+| 6 | Q5 [IDEA] | Check RBF selections at small n first | ACCEPTED, done (no run) | RBF γ in n = 10-equivalent units: n = 4 chose its widest value (0.001, the shifted bottom edge) in 9/15 folds, so at n = 4 the data also want a wide kernel. At n = 6 and 8 RBF sits mid-grid (0.01 in 9/15 and 7/15), yet heis-proj stays at its bottom t edge (15/15, 13/15). The data explanation covers n = 4 only. Reported: "at n = 4 the data want a wide kernel (RBF agrees); at n = 6, 8 unexplained; optimum at or below the grid edge". No extended-grid run |
+| 7 | Q6 | Rot-seed: refuted at 0.1, inconclusive at 0.05; limitation sentence on C-bound results | ACCEPTED | Adopted |
+| 8 | Q7 [FIX] | Shot sentence with reference, mechanism, qualifiers | ACCEPTED | Adopted verbatim in F4 |
+| 9 | Q8.1 [FIX] | Scoring table for every pre-registered prediction, both authors | ACCEPTED | FINDINGS.md §3 (agent, reviewer and development-set predictions, as written) |
+| 10 | Q8.2 [FIX] | Every Δ names its comparator and traces to a CSV row | ACCEPTED, automated | scripts/step11_findings_numbers.py writes results/findings_numbers.csv (key, value, comparator, source file, selector); every number in FINDINGS.md §1–2 is a key there, and a test checks each value against the CSV |
+| 11 | Q8.3 | Multiple comparisons | ACCEPTED | One sentence in FINDINGS.md §5 naming the two borderline intervals |
+| 12 | Q8.4 | Limitations list | ACCEPTED | FINDINGS.md §5 |
+| 13 | Q8.5 | Three report figures | ACCEPTED | E1 paired AUCs, controls side by side, AUC vs total shots; width panel to slides/appendix (Step 13) |
+| 14 | Q8.6 | Freeze at Gate C without new experiments | ACCEPTED with one exception | The Step 11 spec requires one extra unseen outer seed on E1 to E4 (stability, not a new question). Run on the conclusion-bearing arms only (seed 2029, 5 folds, final grids, ≈ 25 min, flip criteria fixed first in PREDICTIONS.md Revision 8). Trainable kernel not repeated. Nothing else new |
+Impact Check (Step 10 round 1): FINDINGS.md wording; Step 13 figure choice and a sourced statement on randomized-measurement estimators. No RERUN NEEDED.
+
+## Step 11: stability, findings, Gate C
+Built (2026-11-27 17:26): scripts/step11_stability.py, step11_findings_numbers.py, render_findings.py, make_manifest.py; report/FINDINGS.tmpl.md → FINDINGS.md; results/s11_*.csv, s11_stability.csv, findings_numbers.csv (222 keys), MANIFEST.sha256; tests/test_findings_numbers.py.
+Result: 0 of 20 conclusions flip on seed 2029. Scoreboard 74 predictions.
+Impact Check (Step 11): Step 12 notebook reads findings_numbers.csv and checks the manifest for RECOMPUTE = off; Step 13 report quotes FINDINGS.md only. No RERUN NEEDED.
+Open: reviewer's answers to reviews/step_11_review_questions.md; tag results-frozen after PASS.
+
+## Step 12: notebook and README
+No outside review yet. Questions: `reviews/step_12_review_questions.md`; positions: `reviews/step_12_positions.md`. Workspace timings: off 5 s, headline 247 s; judging-laptop timings pending (Step 15).

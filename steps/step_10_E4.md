@@ -1,4 +1,5 @@
-Version: 5
+Version: 6
+Changed in Step 10 (Step 9 review): shots reduced to the 100-shot level at n = 10 plus an equal-total arm, clip diagnostics, spectral-truncation check; trainable kernel and E6 kept (cut list not triggered); rot-seed retest at t = 0.05 (see EXPERIMENT_PLAN.md §2 E4)
 Changed in Step 0: adds E6 quantum-kernel clustering (reviewer request); depolarizing check (part 3) cut to pay for it
 Changed in Step 2: shot model for the projected kernel (per-sample Pauli estimates, O(N) circuits) next to the fidelity kernel's O(N²)
 Changed in Step 3: trainable kernel on 5 folds (seed 2026) by budget; random 150-row subsample (the file is class-sorted)

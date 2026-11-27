@@ -52,7 +52,7 @@ Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisio
 **Scope of 'training rows only' (Gate B audit):** at the outer level, nothing fitted ever sees test rows (tested by perturbation for every model family). Inside the inner tuning CV, preprocessing is fitted once on all outer-training rows (every model alike; measured effect on RBF −0.0013 AUC, Step 4). Quantum-specific fits are inner-fold-clean since Step 6: the projected kernel's γ and the PSD clipping of noisy fidelity Grams are recomputed from inner-training rows only. The quantile transform was chosen on the development set using RBF and heis-proj only, then applied to every model. The KNN grid tops out at k = 49 (selected 43–49 in 7/15 folds, edge in 2/15): below the edge-rule trigger, reported as is. Shot noise is seeded per fold, scale and role (training-data fingerprint), so noise is not aligned across folds. Cached results are reused only when a key over model settings, seeds, preprocessing and the package-source hash matches.
 
 **Engineering**
-- Results are cached to `results/<exp>_*.csv` with a RECOMPUTE flag.
+- Results are cached to `results/<exp>_*.csv`. `RECOMPUTE` has three tiers (Step 9 review, TR-P1): `off` (default) reads the caches and checks them against a checksum manifest; `headline` recomputes E1 (RBF vs heis-proj, 15 folds) and the smoke run, target ≤ 60 min (workspace fit time 3.8 min; laptop timing in Step 12); `all` recomputes everything (≈ 3.5 h on 2 cores, documented).
 - One command per experiment; seeds and versions are logged to `*_env.json`.
 - n_qubits ≤ 10 is asserted at construction.
 - **Jobs run one at a time.** Running two simulator jobs together on the 2-core machine slowed a VQC epoch 30-fold (372 s vs 11.8 s).
@@ -94,7 +94,7 @@ Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisio
 | E3 | 4 new widths × ≈ 12 s × 15 ≈ 12 min |
 | E4 | alignment: 30 steps × 1 s × 5 folds ≈ 2.5 min; shots: ≈ 3 min |
 | E6 | ≈ 2 min |
-| **Total** | **≈ 50 min**, inside the 60-minute cap (brief §3) |
+| **Total** | **≈ 50 min planned; measured ≈ 3.5 h through Step 9 and ≈ 4.4 h with Step 10, ≈ 4.8 h with the Step 11 stability seed** (E4 shots 24 min, trainable kernel 21 min because gradients are finite differences over 60 parameters, E6 1 min, diagnostics and retest 9 min) on 2 cores, after edge-rule reruns and review diagnostics. The notebook reads cached results; RECOMPUTE tiers in §0 |
 
 The judges' notebook reads cached CSVs; Run All is ≤ 15 minutes with RECOMPUTE off.
 
@@ -130,6 +130,8 @@ The judges' notebook reads cached CSVs; Run All is ≤ 15 minutes with RECOMPUTE
 
 ### E3: width sweep and concentration (Step 9) → H3(a–g)
 - **Design:** a factorial, width n ∈ {2, 4, 6, 8, 10} × scale (default, tuned) × kernel type × shots (exact, 1000), reported as main effects and interactions, not as "one factor".
+- **Grid rule (Step 8 review, fixed before E3):** at width n, s and t grids are multiplied by √(10/n) and the RBF γ grid by 10/n; C grids as at n = 10 (zz-fid 0.1 to 10³, heis-proj 1 to 10⁴); 25 configurations each; edge rule applies per width.
+- **Shots arms:** zz-fid tuned (n = 2 to 10) and heis-proj tuned (n = 4 to 10) at 1000 shots per circuit, tuned under noise.
 - **Width claim:** made from the concentration metrics, not from AUC. Fewer features also means less information, so AUC at small n is judged only against RBF on the same n features.
 - **Features:** n features on n qubits for every encoding, chosen by the pre-registered rule. heis-proj runs at n ∈ {4, 6, 8, 10} only: a 2-qubit Heisenberg ring is degenerate (both bonds act on the same pair, so only x₀ + x₁ enters the state; verified numerically at Gate A).
 - **Models at each n:** zz-fid at s = 1 (C tuned), zz-fid tuned, heis-proj tuned (n ≥ 4), RBF tuned. All use the same n features. n = 10 reuses E1 and E2 folds.
@@ -143,23 +145,13 @@ The judges' notebook reads cached CSVs; Run All is ≤ 15 minutes with RECOMPUTE
 - **Figure:** `figures/e3_width.png`, a panel each for AUC gap vs n, off-diagonal mean vs n (log scale; exact and 1000-shot), and selected s vs n.
 - **Report sentence:** "From 2 to 10 qubits the default-scale entangled kernel's off-diagonal values fell from … to …, and its shortfall grew from … to …; tuning the input scale removed it at every width."
 
-### E4: trainable kernel and shots (Step 10) → H4(a, b)
-1. **Trainable kernel** (cut-list item 6).
-   - ZZ map with a trainable Rot layer per rep: 60 parameters, initialised at zero, so the starting point is the fixed ZZ kernel.
-   - s is fixed at the fold's tuned value from E2.
-   - Trained by kernel-target alignment, Adam lr 0.05, 30 steps, on a **random** stratified 150-row subsample of outer-train (Hubregtsen et al. 2021; the PennyLane alignment tutorial).
-   - Then an SVM on all of outer-train, C tuned (5).
-   - **Budget deviation:** 5 folds (seed 2026 only), compared with fixed zz-fid on the same 5 folds. Alignment before and after is reported.
-   - **Framing:** a short negative-result note on the learn-the-kernel route. With 5 folds the smallest two-sided Wilcoxon p is 0.0625, so no significance claim is possible; only the corrected CI is reported.
-2. **Shots** (cut-list item 5).
-   - Models: heis-proj and zz-fid at each fold's selected hyperparameters, with shots ∈ {100, 1000, exact}, 15 folds.
-   - Fidelity uses the binomial model on P(0…0). Projected uses per-sample Pauli estimates.
-   - **Reported:** minimum eigenvalue of every noisy training Gram.
-     - **Fidelity:** shot noise enters the kernel entries and can break PSD. A non-PSD training Gram is repaired by **clipping** negative eigenvalues to 0 (not by shifting the diagonal by |λmin|, which would add regularisation and change the effective C); the clip is stated.
-     - **Projected:** shot noise enters the 30 measured features, and an RBF on any features is PSD, so no repair is needed. That structural difference is reported as a finding.
-   - **Two budgets:** results at equal shots per circuit and at equal total shots. Resource count: circuits × shots per Gram (projected 3N circuits, one per measurement basis; fidelity N(N − 1)/2 circuits).
-3. The depolarizing part is CUT (Step 0).
-- **Figures:** `figures/e4_shots.png` (AUC vs shots, both kernels); `figures/e4_alignment.png`.
+### E4: trainable kernel and shots (Step 10) → H4(a, b), H4(b′–h)
+Scope after the Step 9 review (REVIEWER_NOTES Step 9 round 1; PLAN_CHANGELOG):
+1. **Trainable kernel**, unchanged: ZZ with a trainable Rot layer per rep (60 parameters, zero init = fixed ZZ), s at the fold's tuned value (same inner CV as zz-fid, same inner seed), kernel-target alignment (class-balanced target, as in the PennyLane tutorial; centred alignment reported as a diagnostic), Adam lr 0.05, 30 steps, random stratified 150-row subsample of outer-train, then SVM on all outer-train rows with C tuned. 5 folds (seed 2026), compared with fixed zz-fid on the same folds. Corrected CI only; negative-result note. Test folds never enter alignment training (the subsample is drawn from outer-train rows inside fit).
+2. **Shots, reduced to the new level**: n = 10, zz-fid and heis-proj tuned under noise at 100 shots per circuit, 15 folds. The 1000-shot rows of E3 are re-run under the name e4 only to log clipping diagnostics (they must reproduce E3's AUC: reproducibility check). Equal-total-shots arms: fidelity at 7 shots per circuit (same total as projected at 1000: 2,400 × 1000 = 2.4e6 ≈ 319,600 × 7.5) and projected at 133,000 shots (same total as fidelity at 1000: 3.2e8). Shot noise enters training and test×train entries. Reported per fold: minimum eigenvalue of the raw noisy training Gram, number of negative eigenvalues, clipped Frobenius fraction.
+3. **Checks (labelled diagnostics)**: spectral truncation of the exact Gram (keep λ > 2σ√N), noise-vs-exact spectrum, kernel vs distance at n = 2 (aliasing), linearisation error and t*·‖A‖ against n, rotation-seed control at matched t = 0.05.
+4. Depolarizing part CUT (Step 0).
+- **Figures:** `figures/e4_shots.png`, `figures/e4_alignment.png`, `figures/controls_side_by_side.png`.
 - **Report sentence:** "At 1000 shots per circuit the projected kernel lost … AUC using 3N circuits; the fidelity kernel lost … using N(N−1)/2."
 
 ### E6: quantum-kernel clustering (Step 10 part 4) → H6(a, b). First item cut if behind (Gate A).

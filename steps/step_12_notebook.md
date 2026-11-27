@@ -10,3 +10,5 @@ Deliver the notebook judges run, written as a tutorial (QHack 2021 winners' patt
 - Clean-environment Run All passes; figures match frozen results.
 ### Review questions
 1. Could a judge follow the notebook without you present?
+
+- Step 9 review: `RECOMPUTE` tiers `off` / `headline` / `all` (EXPERIMENT_PLAN.md §0). The default reads caches against a checksum manifest (results/MANIFEST.sha256), not the code-hash config key. Time the `headline` tier on the judging laptop.

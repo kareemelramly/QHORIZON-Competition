@@ -159,3 +159,35 @@ def write_env(exp):
                inner_seed=5151, sample_seed=SAMPLE_SEED, data_sha256=SHA256,
                versions={p: version(p) for p in ["pennylane", "pennylane_lightning", "numpy", "scipy", "scikit-learn", "pandas"]})
     json.dump(env, open(os.path.join(RES, f"{exp}_env.json"), "w"), indent=2)
+
+
+from sklearn.base import BaseEstimator as _BE, ClassifierMixin as _CM, clone as _clone
+
+
+class TopN(_BE, _CM):
+    """E3 width rule (pre-registered, Step 2): keep the n features with the largest univariate |ROC-AUC - 0.5|,
+    ranked on the rows passed to fit (outer-training rows only), then fit a clone of `inner` on them.
+    Attribute access falls through to the fitted inner model (best_params_, K_train_, param_grid, ...)."""
+
+    def __init__(self, inner=None, n=10):
+        self.inner, self.n = inner, n
+
+    def fit(self, Z, y):
+        from sklearn.metrics import roc_auc_score
+        Z = np.asarray(Z, float)
+        a = np.array([abs(roc_auc_score(y, Z[:, j]) - 0.5) for j in range(Z.shape[1])])
+        self.cols_ = np.sort(np.argsort(-a, kind="stable")[: self.n])
+        self.est_ = _clone(self.inner).fit(Z[:, self.cols_], y)
+        self.classes_ = self.est_.classes_
+        return self
+
+    def decision_function(self, Z):
+        return self.est_.decision_function(np.asarray(Z, float)[:, self.cols_])
+
+    def predict(self, Z):
+        return self.est_.predict(np.asarray(Z, float)[:, self.cols_])
+
+    def __getattr__(self, k):
+        if k in ("est_", "inner", "n") or k.startswith("__"):
+            raise AttributeError(k)
+        return getattr(self.__dict__["est_"], k) if "est_" in self.__dict__ else (_ for _ in ()).throw(AttributeError(k))
