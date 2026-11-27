@@ -188,3 +188,12 @@ Trigger: reviewer instruction (one classical model plus one 10-qubit quantum mod
 | H2(h) | E2g: each alternative rotation seed and the column permutation changes heis-proj's AUC by less than the 90% CI half-width (0.013) on the same 5 folds | Agent (moderate) |
 | H1′(d) | Huang geometric difference g_gen(heis-proj vs RBF) is far below √N (≈ 28 at 800 training rows): median over folds < √N/4 ≈ 7, so RBF could match heis-proj on any labels | Agent (low to moderate; no prior value seen) |
 Note: tuned scales are not comparable across encodings: at the same s the H+P(2sx) single-qubit kernel oscillates twice as fast as RY(sx) (cos²(s Δ) vs cos²(s Δ/2)). H3(f) concerns ZZ only.
+- 2026-11-27 05:52 (Step 6, Gate B): further numbers seen on the experiment rows before E1 to E6 (default settings, not tuned):
+  - **Smoke run, seed 2026, 5 folds:** heis-proj (t = 1, C = 1) AUC 0.858; RBF 0.902; LogReg 0.874; KNN 0.832; VQC (1 epoch) 0.662.
+  - **E2 code-path check, one fold (seed 2026 fold 0), C = 1:**
+    - fidelity kernels: heis-fid (t = 1) 0.814; zz-fid (s = 0.03) 0.845; zz-ring 0.841; z-only 0.838; zz-noquad 0.845; zz-fixedpair 0.837; angle-fid (s = 1) 0.838; **zz-fid at s = 1: 0.772 (mean off-diagonal 0.0018)**;
+    - projected kernels: zz-proj 0.824; prod-proj 0.863;
+    - amplitude-fid 0.834 and its poly-2 twin 0.841 (the twin's C was tuned, so the two are not comparable);
+    - with 1000 shots: heis-proj 0.826; zz-fid 0.843, with training-Gram minimum eigenvalue −0.718 (clipped).
+  - **Bearing on predictions:** these bear weakly on H2(b) (the default-scale gap), H2(a, g) and H4(b). All are one-fold, untuned values.
+  - **VQC training-loss check (training rows only, no test AUC):** final loss 0.549 at lr 0.01.

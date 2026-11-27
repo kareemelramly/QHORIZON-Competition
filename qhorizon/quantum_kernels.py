@@ -26,7 +26,7 @@ Depolarizing (global, visibility v): K -> v^2 K + (1 - v^2)/2^n.
 import numpy as np
 import pennylane as qml
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.model_selection import StratifiedKFold
 from sklearn.svm import SVC
 
 MAX_QUBITS = 10
@@ -210,35 +210,59 @@ class QuantumKernelSearch(BaseEstimator, ClassifierMixin):
         return FeatureMap(self.encoding, d, reps=self.reps, entanglement=self.entanglement,
                           pair_mode=self.pair_mode, trainable=self.W is not None)
 
-    def _train_gram(self, S):
+    def _rng(self, Z, s, tag):
+        """Shot-noise seed that differs per fold (training-data fingerprint), scale and role."""
+        import zlib
+        return np.random.default_rng([int(self.shot_seed), zlib.crc32(np.ascontiguousarray(Z).tobytes()), int(round(s * 1e6)), tag])
+
+    def _features(self, S, Z, s, tag):
+        """Exact or shot-noisy per-sample quantities: statevectors (fidelity) or Pauli features (projected)."""
         if self.kernel == "fidelity":
-            K = fidelity_gram(S, S)
-            if self.shots:
-                K = shots_fidelity(K, self.shots, np.random.default_rng(self.shot_seed))
-            return K, None, None
+            return S
         P = pauli_features(S, self.fmap_.n)
-        if self.shots:
-            P = shots_pauli(P, self.shots, np.random.default_rng(self.shot_seed))
-        g = gamma0(P)
-        return projected_gram(P, P, g), P, g
+        return shots_pauli(P, self.shots, self._rng(Z, s, tag)) if self.shots else P
+
+    def _gram(self, Fa, Fb, gamma, rng=None, symmetric=False):
+        if self.kernel == "fidelity":
+            K = fidelity_gram(Fa, Fb)
+            return shots_fidelity(K, self.shots, rng, symmetric=symmetric) if self.shots else K
+        return projected_gram(Fa, Fb, gamma)
+
+    def _fit_ready(self, K):
+        return clip_psd(K) if (self.kernel == "fidelity" and self.shots) else K
 
     def fit(self, Z, y):
-        Z = np.asarray(Z, float)
+        """Inner CV is done by hand so that everything fitted (projected gamma, PSD clipping of noisy
+        fidelity Grams) uses inner-training rows only; statevectors are per-row and are reused."""
+        from sklearn.metrics import roc_auc_score
+        Z, y = np.asarray(Z, float), np.asarray(y)
         self.fmap_ = self._fmap(Z.shape[1])
         self.param_grid = {"scale": list(self.scale_grid), "C": list(self.C_grid)}
-        cv = StratifiedKFold(5, shuffle=True, random_state=self.inner_seed)
-        best = None
-        self.inner_scores_ = {}
+        splits = list(StratifiedKFold(5, shuffle=True, random_state=self.inner_seed).split(Z, y))
+        best, self.inner_scores_ = None, {}
         for s in self.scale_grid:
             S = self.fmap_.states(Z, s, self.W)
-            K, P, g = self._train_gram(S)
-            Kfit = clip_psd(K) if self.kernel == "fidelity" and self.shots else K
-            gs = GridSearchCV(SVC(kernel="precomputed"), {"C": list(self.C_grid)}, scoring="roc_auc", cv=cv).fit(Kfit, y)
-            for C, sc in zip(gs.cv_results_["param_C"], gs.cv_results_["mean_test_score"]):
-                self.inner_scores_[(s, float(C))] = float(sc)
-            if best is None or gs.best_score_ > best[0]:
-                best = (gs.best_score_, s, gs.best_params_["C"], S, K, Kfit, P, g)
-        _, self.scale_, self.C_, self.S_train_, self.K_train_raw_, self.K_train_, self.P_train_, self.gamma_ = best
+            F = self._features(S, Z, s, 0)
+            Kfull = self._gram(F, F, None, self._rng(Z, s, 1), symmetric=True) if self.kernel == "fidelity" else None
+            scores = {C: [] for C in self.C_grid}
+            for itr, iva in splits:
+                if self.kernel == "fidelity":
+                    Ktr, Kva = self._fit_ready(Kfull[np.ix_(itr, itr)]), Kfull[np.ix_(iva, itr)]
+                else:
+                    g = gamma0(F[itr])
+                    Ktr, Kva = projected_gram(F[itr], F[itr], g), projected_gram(F[iva], F[itr], g)
+                for C in self.C_grid:
+                    m = SVC(kernel="precomputed", C=C).fit(Ktr, y[itr])
+                    scores[C].append(roc_auc_score(y[iva], m.decision_function(Kva)))
+            for C in self.C_grid:
+                sc = float(np.mean(scores[C])); self.inner_scores_[(s, float(C))] = sc
+                if best is None or sc > best[0]:
+                    best = (sc, s, C, S, F, Kfull)
+        _, self.scale_, self.C_, self.S_train_, self.F_train_, Kfull = best
+        self.gamma_ = None if self.kernel == "fidelity" else gamma0(self.F_train_)
+        self.P_train_ = None if self.kernel == "fidelity" else self.F_train_
+        self.K_train_raw_ = Kfull if self.kernel == "fidelity" else projected_gram(self.F_train_, self.F_train_, self.gamma_)
+        self.K_train_ = self._fit_ready(self.K_train_raw_)
         self.min_eig_train_ = min_eig(self.K_train_raw_)
         self.best_params_ = {"scale": self.scale_, "C": self.C_}
         self.svc_ = SVC(kernel="precomputed", C=self.C_).fit(self.K_train_, y)
@@ -246,19 +270,14 @@ class QuantumKernelSearch(BaseEstimator, ClassifierMixin):
         self.n_params = int(np.sum(self.svc_.n_support_))
         off = self.K_train_raw_[~np.eye(len(self.K_train_raw_), dtype=bool)]
         self.offdiag_mean_, self.offdiag_var_ = float(off.mean()), float(off.var())
+        self._Ztrain_fp = Z
         return self
 
     def test_gram(self, Z):
-        S = self.fmap_.states(np.asarray(Z, float), self.scale_, self.W)
-        if self.kernel == "fidelity":
-            K = fidelity_gram(S, self.S_train_)
-            if self.shots:
-                K = shots_fidelity(K, self.shots, np.random.default_rng(self.shot_seed + 1), symmetric=False)
-            return K
-        P = pauli_features(S, self.fmap_.n)
-        if self.shots:
-            P = shots_pauli(P, self.shots, np.random.default_rng(self.shot_seed + 1))
-        return projected_gram(P, self.P_train_, self.gamma_)
+        Z = np.asarray(Z, float)
+        S = self.fmap_.states(Z, self.scale_, self.W)
+        F = self._features(S, Z, self.scale_, 2)
+        return self._gram(F, self.F_train_, self.gamma_, self._rng(Z, self.scale_, 3), symmetric=False)
 
     def decision_function(self, Z):
         return self.svc_.decision_function(self.test_gram(Z))

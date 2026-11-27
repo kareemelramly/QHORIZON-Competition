@@ -45,3 +45,4 @@
 | 2026-11-27 05:14 | 4 | DECISIONS 2026-11-27 05:14 rows 1, 4 | EXPERIMENT_PLAN.md §0 | edge rule: all parameters, one shift cap, logged; threshold metrics labelled / matched FPR |
 | 2026-11-27 05:27 | 5 | DECISIONS rows 2-3 | EXPERIMENT_PLAN.md §2 | + E2g; + geometric difference |
 | 2026-11-27 05:27 | 5 | DECISIONS rows 2-3 | steps/step_07_E1.md, steps/step_08_E2.md | + geometric difference; + E2g |
+| 2026-11-27 05:52 | 6 | Gate B + outside review | EXPERIMENT_PLAN.md §0 | gamma rate wording; VQC trains on all 800 rows + budget disclosure + settings check; scope of 'training rows only'; KNN note; shot seeds; cache key |

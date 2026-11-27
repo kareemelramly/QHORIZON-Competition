@@ -95,6 +95,22 @@ def fit_fold(X, y, tr, te, model_factory, pre_factory=make_preprocessor):
     return model, Ztr, Zte, time.perf_counter() - t0
 
 
+def code_version():
+    """Hash of the qhorizon package source (cache invalidation when code changes)."""
+    import hashlib, glob
+    h = hashlib.sha256()
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "*.py"))):
+        h.update(open(f, "rb").read())
+    return h.hexdigest()[:12]
+
+
+def config_key(model_factory, seeds, pre_factory):
+    """Cache key: model settings (repr includes grids), seeds, preprocessing and code version."""
+    import hashlib
+    desc = f"{model_factory()!r}|{tuple(seeds)}|{getattr(pre_factory, '__name__', repr(pre_factory))}|{code_version()}"
+    return hashlib.sha256(desc.encode()).hexdigest()[:16]
+
+
 def _paths(exp):
     return os.path.join(RES, f"{exp}_folds.csv"), os.path.join(RES, f"{exp}_scores.csv")
 
@@ -102,16 +118,20 @@ def _paths(exp):
 def run_experiment(exp, model_name, model_factory, X, y, recompute=False, seeds=OUTER_SEEDS,
                    pre_factory=make_preprocessor, extra=None, save=True):
     fp_folds, fp_scores = _paths(exp)
+    key = config_key(model_factory, seeds, pre_factory)
     if save and not recompute and os.path.exists(fp_folds):
         old = pd.read_csv(fp_folds)
+        hit = old[(old.model == model_name) & (old.get("config_key", pd.Series(dtype=str)) == key)]
+        if len(hit) == len(tuple(seeds)) * N_FOLDS:
+            return hit.reset_index(drop=True)
         if (old.model == model_name).any():
-            return old[old.model == model_name].reset_index(drop=True)
+            print(f"[cache] {exp}/{model_name}: stored rows do not match the current settings or code; recomputing")
     rows, srows = [], []
     for seed, f, tr, te in outer_splits(y, seeds):
         model, Ztr, Zte, t_fit = fit_fold(X, y, tr, te, model_factory, pre_factory)
         sc = scores_of(model, Zte)
         pred = np.asarray(model.predict(Zte)).astype(int)
-        r = dict(exp=exp, model=model_name, seed=seed, fold=f, n_train=len(tr), n_test=len(te),
+        r = dict(exp=exp, model=model_name, config_key=key, seed=seed, fold=f, n_train=len(tr), n_test=len(te),
                  train_seconds=round(t_fit, 3), n_params=n_params(model),
                  best_params=json.dumps(getattr(model, "best_params_", {}), default=float),
                  edge_hits=json.dumps(edge_hits(model)),

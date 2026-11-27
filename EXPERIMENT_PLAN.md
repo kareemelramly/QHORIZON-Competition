@@ -6,7 +6,7 @@ Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisio
 **Data**
 - **Source:** MAGIC (UCI 159, PMLB commit 7c1f4bd), SHA-256 checked.
 - **Development set (model selection only, never scored here):** the 1000 screened rows, `results/step01_phaseB_subsample_magic.csv`.
-- **Experiment pool:** all other rows, minus pool rows that duplicate a screened row, then de-duplicated. 17,906 rows, positive (hadron) rate 0.3475 (measured, `results/step03_benchmark.json`).
+- **Experiment pool:** all other rows, minus pool rows that duplicate a screened row, then de-duplicated. 17,906 rows; hadron rate 0.3475, so gamma (the positive class) rate 0.6525 (measured, `results/step03_benchmark.json`).
 - **Experiment sample:** N = 1000 rows drawn stratified from the pool with seed 2026. Indices saved by Step 4 to `results/exp_sample_indices.csv`. All of E1 to E6 use these rows.
   - **Why 1000:** at N = 1000 the dev-set paired differences give a Nadeau–Bengio corrected 90% CI half-width of ±0.013 (heis-proj − RBF) and ±0.010 (zz-fid − RBF), measured from `results/step02_dev_folds.csv`. So equivalence at ±0.02 can only be shown if the true difference is under about 0.007. Measured scaling from N = 1000 to 2000 (dev rows duplicated with jitter, timing only): heis-proj 10.7 → 25.0 s per nested fold (×2.3; its quantum part is one circuit per sample), RBF 2.2 → 6.3 s (×2.9). An optional RBF vs heis-proj confirmation at N = 2000 may run after the freeze, labelled as added after the freeze.
 - **The raw file is sorted by class** (all 12,332 gammas, then 6,688 hadrons). Every subsample is drawn at random, and every training loop shuffles. Step 4 adds a test.
@@ -36,7 +36,7 @@ Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisio
 | angle-fid, prod-proj (twin) | s ∈ {0.3, 0.6, 1, 1.5, 2} × C |
 | amplitude-fid (4 qubits), poly-2 twin | C: 25 log-spaced in [10⁻², 10⁴] (no bandwidth parameter) |
 | projected kernels | γ = γ₀ = 1/(Var(ϕ)·30) from training rows (Huang et al. 2021 default); not tuned, so not counted |
-| VQC (reference) | fixed settings: L = 2, Adam lr 0.01, 5 epochs, batch 32, shuffled; trained on a random stratified 800-row subsample of each outer-train; 71 parameters (60 rotation + 10 readout weights + 1 bias); readout Σwᵢ⟨Zᵢ⟩ + b |
+| VQC (reference) | fixed settings: L = 2, Adam lr 0.01, 5 epochs, batch 32, shuffled; trained on all 800 outer-training rows (the n_sub = 800 subsample option is a no-op at this size); 71 parameters; settings checked before E1 on training loss only (results/step06_vqc_settings_check.json: final loss 0.549 < 0.58, gradient norms mean 0.127, min 0.054). **One fixed setting vs 25 for every other model: no VQC comparison is budget-matched, and the report says so wherever the VQC appears** (60 rotation + 10 readout weights + 1 bias); readout Σwᵢ⟨Zᵢ⟩ + b |
 
 **Metrics, per fold:**
 - **Quality:** ROC-AUC (primary); partial AUC over FPR 0 to 0.1 (McClish-standardised); accuracy, balanced accuracy, F1, sensitivity and specificity at each model's default threshold, labelled 'default threshold' (they compare thresholds as much as models); model comparisons at a threshold use matched FPR.
@@ -48,6 +48,8 @@ Hypotheses and predictions live in PREDICTIONS.md (pre-registered 03:36, Revisio
 - **Paired fold differences:** Nadeau–Bengio corrected t, 90% CI (primary readout).
 - **Also reported:** Wilcoxon signed-rank (TR-E3); TOST ±0.02 (secondary); the smallest supported margin.
 - **Reporting:** mean ± std over 15 folds. Every "better or worse" claim is backed by a test or labelled "not significant".
+
+**Scope of 'training rows only' (Gate B audit):** at the outer level, nothing fitted ever sees test rows (tested by perturbation for every model family). Inside the inner tuning CV, preprocessing is fitted once on all outer-training rows (every model alike; measured effect on RBF −0.0013 AUC, Step 4). Quantum-specific fits are inner-fold-clean since Step 6: the projected kernel's γ and the PSD clipping of noisy fidelity Grams are recomputed from inner-training rows only. The quantile transform was chosen on the development set using RBF and heis-proj only, then applied to every model. The KNN grid tops out at k = 49 (selected 43–49 in 7/15 folds, edge in 2/15): below the edge-rule trigger, reported as is. Shot noise is seeded per fold, scale and role (training-data fingerprint), so noise is not aligned across folds. Cached results are reused only when a key over model settings, seeds, preprocessing and the package-source hash matches.
 
 **Engineering**
 - Results are cached to `results/<exp>_*.csv` with a RECOMPUTE flag.

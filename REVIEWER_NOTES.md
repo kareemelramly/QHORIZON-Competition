@@ -238,6 +238,28 @@ Smoke table (defaults, seed 2026, 5 folds, ROC-AUC mean ± sd): RBF 0.902 ± 0.0
 Impact Check (Step 6): no downstream or upstream impact.
 Open: tag `working-baseline` (reviewer runs git); Gate B audit (reviewer runs steps/gate_B_audit.md in a NEW session, pastes findings).
 ### Round 1 (2026-11-27 05:29)
-**Reviewer said (verbatim):**
-> (awaiting reply)
-**Step verdict:** (pending Gate B audit)
+**Reviewer said (verbatim), 05:45:**
+> [outside review, verbatim in reviews/step_06_outside_review.md] [Gate B audit, verbatim in reviews/gate_B_audit_findings.md] gate b result:
+| # | Tag | Comment (short) | Agent decision | Reason / evidence |
+|---|-----|-----------------|----------------|-------------------|
+| 1 | outside | Constant-model loss line on the VQC plot | ACCEPTED | 0.645 on the fold prior; drawn in the rerun figure (figures/smoke_rerun_vqc_loss.png) |
+| 2 | outside | Smoke run lacks E2 code paths | ACCEPTED | Part 2 of the notebook: 13 quantum paths + the poly twin, one fold each, all run |
+| 3 | outside [factual] | Partial AUC must be the standardised version | ACCEPTED (verified) | evaluate.py uses roc_auc_score(max_fpr=0.1), McClish-standardised (0.5 = chance); labelled in the table |
+| 4 | outside | Add sensitivity next to specificity | ACCEPTED (already in the notebook table) | The review question file showed a shortened table |
+| 5 | outside | Add smoke numbers to 'seen' | ACCEPTED | PREDICTIONS.md note 2026-11-27 05:52, including the E2 code-path values |
+| 6 | outside | Gate B needs toy-loss test and non-zero gradients | ACCEPTED (checked) | Toy test passes; gradient norms 0.125–0.142 per fold in the smoke run |
+| 7 | outside | Pre-E1 VQC check on training loss with a written criterion | ACCEPTED | Pre-registered 05:45; passed (0.549 < 0.58) at lr 0.01; results/step06_vqc_settings_check.json |
+| 8 | outside | Confirm the readout fix | ACCEPTED (checked) | vqc.py readout Σwᵢ⟨Zᵢ⟩ + b; test_vqc_no_ignored_feature_without_entanglement passes |
+| 9 | Gate B SHOULD-FIX 1 [factual] | Cache ignores seeds and grid | ACCEPTED | Config key; mismatch recomputes |
+| 10 | Gate B SHOULD-FIX 2 | VQC budget not matched | ACCEPTED | Disclosure in plan and report |
+| 11 | Gate B SHOULD-FIX 3 [factual] | γ₀ and clip use inner-validation rows | ACCEPTED (fixed) | Hand-written inner CV; preprocessing contamination (all models) disclosed |
+| 12 | Gate B MINOR 4 | Quantile chosen on two models | ACCEPTED | Disclosed |
+| 13 | Gate B MINOR 5 | Edge rule for quantum models in E1 logs | ACCEPTED | edge_hits logged per fold for every model |
+| 14 | Gate B MINOR 6 | KNN grid narrow at top | DECLINED | 2/15 edge hits, below the pre-registered trigger; reported, not changed ad hoc |
+| 15 | Gate B MINOR 7 [factual] | Plan line calls hadron the positive class | ACCEPTED | Fixed: hadron rate 0.3475, gamma rate 0.6525 |
+| 16 | Gate B MINOR 8 [factual] | 800-row subsample is a no-op | ACCEPTED | Stated |
+| 17 | Gate B MINOR 9 | Fixed shot seeds | ACCEPTED (fixed) | Per fold, scale, role |
+| 18 | Gate B MINOR 10 | Notebook overwrites committed results; warnings | ACCEPTED (fixed) | smoke_rerun_* plus reproduction check; pytest.ini filter |
+Delta: 45 tests pass (121 s, no warnings); smoke notebook 107 s, reproduces committed results to 1.1e-16.
+Impact Check (Step 6): EXPERIMENT_PLAN.md §0 wording and scope (PLAN_CHANGELOG 2026-11-27 05:52). E1 classical rows will recompute once under the new cache key (about 1 min). No RERUN NEEDED for passed steps' conclusions.
+**Step verdict:** PASS, Gate B (2026-11-27 05:52). Independent audit reproduced every committed number; no blocker, no outer-test leakage; all SHOULD-FIX items fixed or disclosed.
