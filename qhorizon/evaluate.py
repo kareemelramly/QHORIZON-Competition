@@ -124,6 +124,11 @@ def run_experiment(exp, model_name, model_factory, X, y, recompute=False, seeds=
         hit = old[(old.model == model_name) & (old.get("config_key", pd.Series(dtype=str)) == key)]
         if len(hit) == len(tuple(seeds)) * N_FOLDS:
             return hit.reset_index(drop=True)
+        saved = old[old.model == model_name]
+        if os.environ.get("QH_USE_SAVED") == "1" and len(saved) == len(tuple(seeds)) * N_FOLDS:
+            # run_all.py default: reuse the saved fits even if the code hash changed since they were made
+            print(f"[saved] {exp}/{model_name}: using the saved fits in {os.path.basename(fp_folds)}")
+            return saved.reset_index(drop=True)
         if (old.model == model_name).any():
             print(f"[cache] {exp}/{model_name}: stored rows do not match the current settings or code; recomputing")
     rows, srows = [], []

@@ -1,8 +1,0 @@
-[cache] e2/prod-proj: stored rows do not match the current settings or code; recomputing
-e2/prod-proj              AUC 0.9074 ± 0.0232 | sel {'{"scale": 0.15, "C": 1000}': 11, '{"scale": 1, "C": 1}': 2} | 148s
-[cache] e2/angle-fid: stored rows do not match the current settings or code; recomputing
-e2/angle-fid              AUC 0.9036 ± 0.0233 | sel {'{"scale": 0.15, "C": 1000}': 11, '{"scale": 0.6, "C": 1}': 4} | 149s
-[cache] e2/zz-ring: stored rows do not match the current settings or code; recomputing
-e2/zz-ring                AUC 0.8985 ± 0.0224 | sel {'{"scale": 0.01, "C": 1000}': 7, '{"scale": 0.01, "C": 10000}': 4} | 194s
-E2g column permutation (seed 11): [8, 5, 6, 1, 9, 3, 4, 2, 7, 0]
-DONE
