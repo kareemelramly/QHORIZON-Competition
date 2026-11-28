@@ -1,5 +1,5 @@
 """Step 9: E3 width sweep (n = 2..8; n = 10 reused from E1/E2) and 1000-shot arms (n = 2..10).
-    python scripts/e3_run.py [--recompute] [--only substr]"""
+    python scripts/e3_run.py [--recompute] [--only substr] [--first-grids]"""
 import os, sys, time, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
@@ -39,6 +39,22 @@ def arms(n):
         A.append((f"heis-proj n={n}", evaluate.TopN(Q.QuantumKernelSearch(**hpx), n)))
     return A, zz, (hp if n >= 4 else None)
 
+def first_grid_jobs():
+    """The E3 grids that fired the edge rule (archive file e3_grid1_*): grid 1 = unshifted; grid 2 = t shifted, C not yet."""
+    J = []
+    for n in (2, 4, 6, 8):
+        k, kg = np.sqrt(10 / n), 10 / n
+        zz = {**Q.SPECS["zz-fid"], "scale_grid": tuple(round(s * k, 6) for s in Q.S_ZZ)}
+        hp1 = {**Q.SPECS["heis-proj"], "scale_grid": tuple(round(t * k, 6) for t in Q.T_GRID)}
+        hp2 = {**Q.SPECS["heis-proj"], "scale_grid": TGRID(n, k)}
+        if n in SHIFT_ZZ_C: J.append((f"zz-fid n={n} (grid 1)", evaluate.TopN(Q.QuantumKernelSearch(**zz), n)))
+        if n in SHIFT_RBF: J.append((f"rbf n={n} (grid 1)", evaluate.TopN(GridSearchCV(SVC(kernel="rbf"), {"gamma": [g * kg for g in classical.GAMMA_GRID], "C": list(classical.C_GRID)}, scoring="roc_auc", cv=classical.inner_cv()), n)))
+        if n in SHIFT_T: J.append((f"heis-proj n={n} (grid 1)", evaluate.TopN(Q.QuantumKernelSearch(**hp1), n)))
+        if n in SHIFT_T: J.append((f"heis-proj shots1000 n={n} (grid 1)", evaluate.TopN(Q.QuantumKernelSearch(**hp1, shots=1000, shot_seed=9), n)))
+        if n in SHIFT_HC: J.append((f"heis-proj n={n} (grid 2)", evaluate.TopN(Q.QuantumKernelSearch(**hp2), n)))
+    return J
+
+FIRST = "--first-grids" in sys.argv
 jobs = []
 for n in (2, 4, 6, 8):
     A, zz, hp = arms(n); jobs += A
@@ -46,9 +62,14 @@ for n in (2, 4, 6, 8, 10):
     A, zz, hp = arms(n)
     jobs.append((f"zz-fid shots1000 n={n}", evaluate.TopN(Q.QuantumKernelSearch(**zz, shots=1000, shot_seed=9), n)))
     if hp: jobs.append((f"heis-proj shots1000 n={n}", evaluate.TopN(Q.QuantumKernelSearch(**hp, shots=1000, shot_seed=9), n)))
+EXP = "e3_grid1" if FIRST else "e3"
+if FIRST: jobs = first_grid_jobs()
 for name, est in jobs:
     if ONLY and name not in ONLY: continue
     t0 = time.perf_counter()
-    df = evaluate.run_experiment("e3", name, lambda est=est: evaluate._clone(est), X, y, recompute=recompute, extra=extra)
+    df = evaluate.run_experiment(EXP, name, lambda est=est: evaluate._clone(est), X, y, recompute=recompute, extra=extra)
     print(f"{name:26s} AUC {df.roc_auc.mean():.4f} ± {df.roc_auc.std():.4f} | sel {df.best_params.value_counts().head(2).to_dict()} | edges {df.edge_hits.value_counts().head(2).to_dict()} | {time.perf_counter()-t0:.0f}s", flush=True)
+if FIRST:
+    from first_grid_archive import archive
+    archive("e3_grid1", "e3")
 print("DONE", flush=True)

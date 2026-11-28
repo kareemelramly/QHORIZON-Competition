@@ -1,0 +1,67 @@
+{
+  "pool_rows_after_dedup": 17906,
+  "pool_positive_rate": 0.3475,
+  "nested_outer_fold_seconds_N1000": {
+    "rbf": 2.26,
+    "logreg": 0.82,
+    "knn": 0.67,
+    "heis-proj": 12.37,
+    "heis-fid": 12.18,
+    "zz-fid": 4.51,
+    "zz-proj": 4.16,
+    "angle-fid": 2.64
+  },
+  "route_max_abs_diff_5x5": {
+    "zz": 1.5543122344752192e-15,
+    "heis": 4.440892098500626e-16
+  },
+  "vqc_epoch": {
+    "epoch_seconds": 11.8,
+    "note": "remeasured alone; the 372.5 s run overlapped the skew test on 2 cores; first-800 rows of a class-sorted subsample (see alignment note)"
+  },
+  "alignment_step_seconds_150rows": 0.97,
+  "alignment_initial": 0.9971,
+  "circuit_cost": {
+    "zz_fidelity_compute_uncompute": {
+      "qubits": 10,
+      "gates": 188,
+      "two_qubit": 72,
+      "depth": 74
+    },
+    "heis_fidelity_compute_uncompute": {
+      "qubits": 10,
+      "gates": 200,
+      "two_qubit": 180,
+      "depth": 182
+    },
+    "angle_fidelity_compute_uncompute": {
+      "qubits": 10,
+      "gates": 20,
+      "two_qubit": null,
+      "depth": 2
+    },
+    "heis_projected_single_circuit": {
+      "qubits": 10,
+      "gates": 100,
+      "two_qubit": 90,
+      "depth": 91
+    },
+    "zz_projected_single_circuit": {
+      "qubits": 10,
+      "gates": 94,
+      "two_qubit": 36,
+      "depth": 37
+    }
+  },
+  "vqc_epoch_contended": {
+    "n_qubits": 10,
+    "layers": 2,
+    "n_train": 800,
+    "batch": 32,
+    "steps": 25,
+    "epoch_seconds": 372.5,
+    "first_loss": 0.6642,
+    "last_loss": 2.8986
+  },
+  "alignment_initial_note": "0.9971 is an artefact: the MAGIC file is sorted by class, so the first 150 training rows were all gamma. Subsamples must be drawn at random (Step 4 test)."
+}

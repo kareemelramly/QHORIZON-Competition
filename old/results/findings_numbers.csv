@@ -1,0 +1,223 @@
+key,value,lo,hi,n_folds,comparator,source,selector
+e1.auc.rbf,0.907916034992039,,,15.0,absolute ROC-AUC (mean over folds),e1_folds.csv,model==rbf
+e1.auc.rbf.sd,0.020303223325569907,,,15.0,sd over folds,e1_folds.csv,model==rbf
+e1.auc.heis-proj,0.9037821082188823,,,15.0,absolute ROC-AUC (mean over folds),e1_folds.csv,model==heis-proj
+e1.auc.heis-proj.sd,0.020612777121960954,,,15.0,sd over folds,e1_folds.csv,model==heis-proj
+e1.auc.logreg,0.8749025367080461,,,15.0,absolute ROC-AUC (mean over folds),e1_folds.csv,model==logreg
+e1.auc.logreg.sd,0.026611749726128803,,,15.0,sd over folds,e1_folds.csv,model==logreg
+e1.auc.knn,0.8675677132912446,,,15.0,absolute ROC-AUC (mean over folds),e1_folds.csv,model==knn
+e1.auc.knn.sd,0.025974501532443645,,,15.0,sd over folds,e1_folds.csv,model==knn
+e1.auc.vqc,0.7826830579900611,,,15.0,absolute ROC-AUC (mean over folds),e1_folds.csv,model==vqc
+e1.auc.vqc.sd,0.024787479122789304,,,15.0,sd over folds,e1_folds.csv,model==vqc
+e1.d.heisproj_vs_rbf,-0.004133926773156789,-0.014695546377566798,0.00642769283125322,15.0,heis-proj minus RBF,e1_folds.csv,"heis-proj vs rbf, 15 folds"
+e1.d.heisproj_grid1_vs_rbf,-0.027459548306544675,-0.04072431503788584,-0.014194781575203513,15.0,"heis-proj (first grid, t 0.2 to 4) minus RBF",e1_heis_proj_grid1_folds.csv,
+e1.d.vqc_vs_heisproj,-0.12109905022882123,-0.1525947549508997,-0.08960334550674276,15.0,VQC minus heis-proj,e1_folds.csv,
+e1.d.vqc_vs_rbf,-0.12523297700197802,-0.15762965591998698,-0.09283629808396907,15.0,VQC minus RBF,e1_folds.csv,
+e1.d.rbf_vs_logreg,0.033013498283992825,0.014718404306020512,0.05130859226196514,15.0,RBF minus LogReg,e1_folds.csv,
+e1.d.pauc_heisproj_vs_rbf,-0.016517320260747866,-0.047269260743568894,0.014234620222073165,15.0,"heis-proj minus RBF, standardised pAUC FPR ≤ 0.1",e1_paired.json,heis-proj-rbf:pauc_fpr01
+e1.tpr05.rbf,0.5048494129657989,,,,"TPR at FPR 0.05, pooled per seed, mean of 3 seeds",e1_summary.csv,rbf tpr05_mean
+e1.tpr05.heisproj,0.4823889739663093,,,,"TPR at FPR 0.05, pooled per seed, mean of 3 seeds",e1_summary.csv,heis-proj tpr05_mean
+e1.ggen.median,3.994130085605944,,,,"Huang g_gen(heis-proj vs tuned RBF), median over folds; √N = 28.3",e1_folds.csv,heis-proj g_gen
+e1.t_at_edge_folds,15.0,,,,"folds selecting t = 0.1 (grid bottom, after one shift)",e1_folds.csv,heis-proj best_params
+e2.auc.zz-fid,0.9014621548381918,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==zz-fid
+e2.auc.zz-fid.sd,0.02445481348754184,,,15.0,sd over folds,e2_folds.csv,model==zz-fid
+e2.auc.z-only,0.9094336556241633,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==z-only
+e2.auc.z-only.sd,0.02028287063033841,,,15.0,sd over folds,e2_folds.csv,model==z-only
+e2.auc.angle-fid,0.9036246618742472,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==angle-fid
+e2.auc.angle-fid.sd,0.023272452246454717,,,15.0,sd over folds,e2_folds.csv,model==angle-fid
+e2.auc.zz-ring,0.8984680604640778,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==zz-ring
+e2.auc.zz-ring.sd,0.022431751957701963,,,15.0,sd over folds,e2_folds.csv,model==zz-ring
+e2.auc.zz-noquad,0.901360431212406,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==zz-noquad
+e2.auc.zz-noquad.sd,0.023885794635905778,,,15.0,sd over folds,e2_folds.csv,model==zz-noquad
+e2.auc.zz-fixedpair,0.9075078145293879,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==zz-fixedpair
+e2.auc.zz-fixedpair.sd,0.020768332674792795,,,15.0,sd over folds,e2_folds.csv,model==zz-fixedpair
+e2.auc.zz-proj,0.8983491544779298,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==zz-proj
+e2.auc.zz-proj.sd,0.02506987447454183,,,15.0,sd over folds,e2_folds.csv,model==zz-proj
+e2.auc.prod-proj,0.907413475266114,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==prod-proj
+e2.auc.prod-proj.sd,0.023237688692638852,,,15.0,sd over folds,e2_folds.csv,model==prod-proj
+e2.auc.heis-fid,0.9068164012113562,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==heis-fid
+e2.auc.heis-fid.sd,0.021226344315520552,,,15.0,sd over folds,e2_folds.csv,model==heis-fid
+e2.auc.amplitude-fid,0.8753649561707975,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==amplitude-fid
+e2.auc.amplitude-fid.sd,0.0218382971804628,,,15.0,sd over folds,e2_folds.csv,model==amplitude-fid
+e2.auc.amplitude-twin (poly-2),0.8753796576252599,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==amplitude-twin (poly-2)
+e2.auc.amplitude-twin (poly-2).sd,0.021837809423250365,,,15.0,sd over folds,e2_folds.csv,model==amplitude-twin (poly-2)
+e2.auc.zz-fid-s1,0.7338058814733227,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==zz-fid-s1
+e2.auc.zz-fid-s1.sd,0.03498777528688465,,,15.0,sd over folds,e2_folds.csv,model==zz-fid-s1
+e2.auc.angle-fid-s1,0.8921766606001587,,,15.0,absolute ROC-AUC (mean over folds),e2_folds.csv,model==angle-fid-s1
+e2.auc.angle-fid-s1.sd,0.025675985540882955,,,15.0,sd over folds,e2_folds.csv,model==angle-fid-s1
+e2.d.z-only_vs_zzfid,0.007971500785971464,-0.0017806032865944187,0.01772360485853735,15.0,z-only minus zz-fid,e2_folds.csv,
+e2.d.angle-fid_vs_zzfid,0.00216250703605505,-0.005120414000668821,0.00944542807277892,15.0,angle-fid minus zz-fid,e2_folds.csv,
+e2.d.zz-ring_vs_zzfid,-0.0029940943741142865,-0.009641420959527188,0.003653232211298616,15.0,zz-ring minus zz-fid,e2_folds.csv,
+e2.d.zz-noquad_vs_zzfid,-0.00010172362578600621,-0.001956486025763055,0.0017530387741910422,15.0,zz-noquad minus zz-fid,e2_folds.csv,
+e2.d.zz-fixedpair_vs_zzfid,0.0060456596911957405,-0.005066412234373004,0.017157731616764486,15.0,zz-fixedpair minus zz-fid,e2_folds.csv,
+e2.d.zz-fid-s1_vs_zzfid,-0.16765627336486943,-0.21126525346115366,-0.12404729326858521,15.0,zz-fid-s1 minus zz-fid,e2_folds.csv,
+e2.d.zz-fid_vs_rbf,-0.006453880153847002,-0.018366567197186223,0.005458806889492217,15.0,zz-fid minus RBF,e2_folds.csv + e1_folds.csv,
+e2.d.z-only_vs_rbf,0.0015176206321244612,-0.004749630112725295,0.007784871376974217,15.0,z-only minus RBF,e2_folds.csv + e1_folds.csv,
+e2.d.angle-fid_vs_rbf,-0.004291373117791953,-0.013421374520063352,0.004838628284479446,15.0,angle-fid minus RBF,e2_folds.csv + e1_folds.csv,
+e2.d.prod-proj_vs_rbf,-0.0005025597259251668,-0.0106083332665516,0.009603213814701266,15.0,prod-proj minus RBF,e2_folds.csv + e1_folds.csv,
+e2.d.heis-fid_vs_rbf,-0.0010996337806825776,-0.010919557792578024,0.008720290231212867,15.0,heis-fid minus RBF,e2_folds.csv + e1_folds.csv,
+e2.d.zz-proj_vs_rbf,-0.009566880514109196,-0.019151678636235726,1.7917608017333636e-05,15.0,zz-proj minus RBF,e2_folds.csv + e1_folds.csv,
+e2.d.amplitude-fid_vs_rbf,-0.03255107882124149,-0.044057685969984585,-0.021044471672498392,15.0,amplitude-fid minus RBF,e2_folds.csv + e1_folds.csv,
+e2.d.prodproj_vs_heisproj,0.0036313670472316226,-0.007823757873730488,0.015086491968193734,15.0,prod-proj (no entanglement) minus heis-proj,e2_folds.csv + e1_folds.csv,
+e2.d.heisfid_vs_heisproj,0.003034292992474212,-0.0030302749098450837,0.009098860894793507,15.0,heis-fid minus heis-proj,e2_folds.csv + e1_folds.csv,
+e2.amp_twin_max_abs,0.00011063170704717074,,,,max per-fold |amplitude-fid minus its classical poly-2 twin|,e2_folds.csv,
+e2.d.vqcnone_vs_vqc,0.08058687081255948,0.05059519808438633,0.11057854354073263,5.0,"VQC without entanglement minus VQC (linear), seed 2026",e2g_folds.csv + e1_folds.csv,
+e2.d.heisproj_rot7_vs_default,0.002562206020553193,-0.011199036173651047,0.01632344821475743,5.0,heis-proj with rotation seed 7 minus default (2026),e2g_folds.csv + e1_folds.csv,
+e2.d.heisproj_rot99_vs_default,-0.011851143214568371,-0.022688954844606056,-0.001013331584530687,5.0,heis-proj with rotation seed 99 minus default (2026),e2g_folds.csv + e1_folds.csv,
+e2.d.heisproj_t005_vs_rbf,0.0033325828208005857,-0.007777407805007224,0.014442573446608396,15.0,"heis-proj at fixed t = 0.05 (post-hoc, best of four t on test folds) minus RBF",e2t_folds.csv + e1_folds.csv,
+e2.auc.heisproj_t005,0.9112486178128395,,,15.0,absolute ROC-AUC (mean over folds),e2t_folds.csv,model==heis-proj t=0.05
+e2.auc.heisproj_t005.sd,0.02060946988114879,,,15.0,sd over folds,e2t_folds.csv,model==heis-proj t=0.05
+ctl.d.fisher_vs_zzfid,0.0006179554855293497,-0.004173417876291628,0.0054093288473503285,15.0,classical Fisher-metric RBF minus quantum zz-fid,e2t_folds.csv + e2_folds.csv,
+ctl.d.heislin_vs_heisproj_t005,-0.0007423492906400837,-0.005456697048338338,0.00397199846705817,15.0,"classical RBF on A·x (matched bandwidth) minus quantum heis-proj, t = 0.05, C ≤ 1e6",e2t_folds.csv,
+ctl.d.heislin_vs_heisproj_t01,0.00856372082392661,0.0003348678295506495,0.01679257381830257,15.0,"classical RBF on A·x (matched bandwidth) minus quantum heis-proj, t = 0.1",e2t_folds.csv,
+ctl.rot7_t005,0.901415327232785,,,5.0,absolute ROC-AUC (mean over folds),e2g_folds.csv,heis-lin matched t=0.05 rot7
+ctl.rot7_t005.sd,0.027017505712323715,,,5.0,sd over folds,e2g_folds.csv,heis-lin matched t=0.05 rot7
+ctl.rot99_t005,0.893514146877572,,,5.0,absolute ROC-AUC (mean over folds),e2g_folds.csv,heis-lin matched t=0.05 rot99
+ctl.rot99_t005.sd,0.019881264138619195,,,5.0,sd over folds,e2g_folds.csv,heis-lin matched t=0.05 rot99
+ctl.rot2026_t005,0.9098293232378861,,,5.0,absolute ROC-AUC (mean over folds),e2g_folds.csv,heis-lin matched t=0.05 rot2026
+ctl.rot2026_t005.sd,0.014939554778215042,,,5.0,sd over folds,e2g_folds.csv,heis-lin matched t=0.05 rot2026
+ctl.rot7_t005grid2,0.9073073385293764,,,5.0,absolute ROC-AUC (mean over folds),e2g_folds.csv,heis-lin matched t=0.05 rot7 grid2
+ctl.rot7_t005grid2.sd,0.02278524121121502,,,5.0,sd over folds,e2g_folds.csv,heis-lin matched t=0.05 rot7 grid2
+ctl.rot99_t005grid2,0.9036826231628753,,,5.0,absolute ROC-AUC (mean over folds),e2g_folds.csv,heis-lin matched t=0.05 rot99 grid2
+ctl.rot99_t005grid2.sd,0.019519689557625754,,,5.0,sd over folds,e2g_folds.csv,heis-lin matched t=0.05 rot99 grid2
+ctl.rot2026_t005grid2,0.9081255949493586,,,5.0,absolute ROC-AUC (mean over folds),e2g_folds.csv,heis-lin matched t=0.05 rot2026 grid2
+ctl.rot2026_t005grid2.sd,0.01430263136768741,,,5.0,sd over folds,e2g_folds.csv,heis-lin matched t=0.05 rot2026 grid2
+e3.d.zz-fid_s=1_vs_rbf.n2,-0.1343990708557585,-0.1671220945345395,-0.1016760471769774,15.0,zz-fid s=1 minus RBF on the same 2 features,e3_summary.csv,n==2 arm==zz-fid s=1
+e3.d.zz-fid_vs_rbf.n2,-0.0016507247592544,-0.008721425338669,0.0054199758201601,15.0,zz-fid minus RBF on the same 2 features,e3_summary.csv,n==2 arm==zz-fid
+e3.d.zz-fid_shots1000_vs_rbf.n2,-0.0090310842677255,-0.0229077279828736,0.0048455594474226,15.0,zz-fid shots1000 minus RBF on the same 2 features,e3_summary.csv,n==2 arm==zz-fid shots1000
+e3.d.zz-fid_s=1_vs_rbf.n4,-0.1790768720161352,-0.2042450511258271,-0.1539086929064433,15.0,zz-fid s=1 minus RBF on the same 4 features,e3_summary.csv,n==4 arm==zz-fid s=1
+e3.d.zz-fid_vs_rbf.n4,0.0002703295892807,-0.0093476102575985,0.0098882694361601,15.0,zz-fid minus RBF on the same 4 features,e3_summary.csv,n==4 arm==zz-fid
+e3.d.heis-proj_vs_rbf.n4,-0.0062905820808243,-0.015009237118785,0.0024280729571363,15.0,heis-proj minus RBF on the same 4 features,e3_summary.csv,n==4 arm==heis-proj
+e3.d.zz-fid_shots1000_vs_rbf.n4,-0.0275263366275646,-0.048809909698524,-0.0062427635566052,15.0,zz-fid shots1000 minus RBF on the same 4 features,e3_summary.csv,n==4 arm==zz-fid shots1000
+e3.d.heis-proj_shots1000_vs_rbf.n4,-0.0193925581738392,-0.0344170636587522,-0.0043680526889262,15.0,heis-proj shots1000 minus RBF on the same 4 features,e3_summary.csv,n==4 arm==heis-proj shots1000
+e3.d.zz-fid_s=1_vs_rbf.n6,-0.1500599713005952,-0.1738378496535308,-0.1262820929476596,15.0,zz-fid s=1 minus RBF on the same 6 features,e3_summary.csv,n==6 arm==zz-fid s=1
+e3.d.zz-fid_vs_rbf.n6,-0.008386710092651,-0.0198913104277137,0.0031178902424117,15.0,zz-fid minus RBF on the same 6 features,e3_summary.csv,n==6 arm==zz-fid
+e3.d.heis-proj_vs_rbf.n6,-0.0003138495903182,-0.0097684695159933,0.0091407703353568,15.0,heis-proj minus RBF on the same 6 features,e3_summary.csv,n==6 arm==heis-proj
+e3.d.zz-fid_shots1000_vs_rbf.n6,-0.0231674335915955,-0.0449619566100938,-0.0013729105730972,15.0,zz-fid shots1000 minus RBF on the same 6 features,e3_summary.csv,n==6 arm==zz-fid shots1000
+e3.d.heis-proj_shots1000_vs_rbf.n6,-0.0150255470089522,-0.0340560584835583,0.0040049644656537,15.0,heis-proj shots1000 minus RBF on the same 6 features,e3_summary.csv,n==6 arm==heis-proj shots1000
+e3.d.zz-fid_s=1_vs_rbf.n8,-0.1675870268316335,-0.1991466681682183,-0.1360273854950487,15.0,zz-fid s=1 minus RBF on the same 8 features,e3_summary.csv,n==8 arm==zz-fid s=1
+e3.d.zz-fid_vs_rbf.n8,-0.0075087935997328,-0.0166646994290206,0.0016471122295548,15.0,zz-fid minus RBF on the same 8 features,e3_summary.csv,n==8 arm==zz-fid
+e3.d.heis-proj_vs_rbf.n8,0.0003968225601149,-0.0112710655806689,0.0120647107008988,15.0,heis-proj minus RBF on the same 8 features,e3_summary.csv,n==8 arm==heis-proj
+e3.d.zz-fid_shots1000_vs_rbf.n8,-0.0242416285635668,-0.0427955537591544,-0.0056877033679792,15.0,zz-fid shots1000 minus RBF on the same 8 features,e3_summary.csv,n==8 arm==zz-fid shots1000
+e3.d.heis-proj_shots1000_vs_rbf.n8,-0.0153924228222269,-0.0272212812077033,-0.0035635644367506,15.0,heis-proj shots1000 minus RBF on the same 8 features,e3_summary.csv,n==8 arm==heis-proj shots1000
+e3.d.zz-fid_s=1_vs_rbf.n10,-0.1741101535187164,-0.2180163156823276,-0.1302039913551052,15.0,zz-fid s=1 minus RBF on the same 10 features,e3_summary.csv,n==10 arm==zz-fid s=1
+e3.d.zz-fid_vs_rbf.n10,-0.006453880153847,-0.0183665671971862,0.0054588068894922,15.0,zz-fid minus RBF on the same 10 features,e3_summary.csv,n==10 arm==zz-fid
+e3.d.heis-proj_vs_rbf.n10,-0.0041339267731567,-0.0146955463775667,0.0064276928312532,15.0,heis-proj minus RBF on the same 10 features,e3_summary.csv,n==10 arm==heis-proj
+e3.d.zz-fid_shots1000_vs_rbf.n10,-0.0343112981719022,-0.0505819881712779,-0.0180406081725265,15.0,zz-fid shots1000 minus RBF on the same 10 features,e3_summary.csv,n==10 arm==zz-fid shots1000
+e3.d.heis-proj_shots1000_vs_rbf.n10,-0.0353475865875467,-0.054859895527379,-0.0158352776477145,15.0,heis-proj shots1000 minus RBF on the same 10 features,e3_summary.csv,n==10 arm==heis-proj shots1000
+e3.offdiag.zz-fid_s=1.n2,0.3043735372620978,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==2 kernel==zz-fid s=1
+e3.offdiag.zz-fid_selected_s.n2,0.9863555318803512,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==2 kernel==zz-fid selected s
+e3.offdiag.zz-fid_s=1.n4,0.0836801506843585,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==4 kernel==zz-fid s=1
+e3.offdiag.zz-fid_selected_s.n4,0.7755791654282624,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==4 kernel==zz-fid selected s
+e3.offdiag.heis-fid_t=1.n4,0.1926525596489282,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==4 kernel==heis-fid t=1
+e3.offdiag.heis-proj_t=1.n4,0.3380848073332821,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==4 kernel==heis-proj t=1
+e3.offdiag.heis-proj_selected_t.n4,0.9339516888716466,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==4 kernel==heis-proj selected t
+e3.offdiag.zz-fid_s=1.n6,0.0233549429845574,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==6 kernel==zz-fid s=1
+e3.offdiag.zz-fid_selected_s.n6,0.74892262249332,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==6 kernel==zz-fid selected s
+e3.offdiag.heis-fid_t=1.n6,0.0639696482448889,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==6 kernel==heis-fid t=1
+e3.offdiag.heis-proj_t=1.n6,0.2905110743115516,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==6 kernel==heis-proj t=1
+e3.offdiag.heis-proj_selected_t.n6,0.9640434387563428,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==6 kernel==heis-proj selected t
+e3.offdiag.zz-fid_s=1.n8,0.0065033046462698,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==8 kernel==zz-fid s=1
+e3.offdiag.zz-fid_selected_s.n8,0.7627232392337321,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==8 kernel==zz-fid selected s
+e3.offdiag.heis-fid_t=1.n8,0.0267995462136682,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==8 kernel==heis-fid t=1
+e3.offdiag.heis-proj_t=1.n8,0.2320031793080015,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==8 kernel==heis-proj t=1
+e3.offdiag.heis-proj_selected_t.n8,0.9649657224828028,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==8 kernel==heis-proj selected t
+e3.offdiag.zz-fid_s=1.n10,0.0017940615740239,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==10 kernel==zz-fid s=1
+e3.offdiag.zz-fid_selected_s.n10,0.7321095522742563,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==10 kernel==zz-fid selected s
+e3.offdiag.heis-fid_t=1.n10,0.0167257102340891,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==10 kernel==heis-fid t=1
+e3.offdiag.heis-proj_t=1.n10,0.2722107251242125,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==10 kernel==heis-proj t=1
+e3.offdiag.heis-proj_selected_t.n10,0.9003012180473043,,,,"mean off-diagonal kernel value, seed 2026 fold 0, exact",e3_concentration.csv,n==10 kernel==heis-proj selected t
+e3.shots10pct.zzfid_tuned.n10,36.59157934677363,,,,"shots per entry for 10% relative SE, (1−K̄)/(0.01K̄)",e3_concentration.csv,
+e4.zz-fid.7.auc,0.8319818491056462,,,15.0,absolute ROC-AUC,e4_shots_summary.csv,zz-fid 7 shots (equal total vs projected@1000)
+e4.zz-fid.7.d_exact,-0.0694803057325459,-0.0898239671012438,-0.0491366443638481,15.0,minus the same kernel's exact version,e4_shots_summary.csv,zz-fid 7 shots (equal total vs projected@1000)
+e4.zz-fid.7.d_rbf,-0.0759341858863929,-0.0967648218084907,-0.0551035499642952,15.0,minus exact RBF,e4_shots_summary.csv,zz-fid 7 shots (equal total vs projected@1000)
+e4.zz-fid.7.min_eig,-5.469119275784169,,,,minimum eigenvalue of the raw noisy training Gram (fold mean),e4_shots_summary.csv,
+e4.zz-fid.7.clip,0.2961989434869111,,,,Frobenius fraction removed by clipping (fold mean),e4_shots_summary.csv,
+e4.zz-fid.100.auc,0.8619158129181361,,,15.0,absolute ROC-AUC,e4_shots_summary.csv,zz-fid 100 shots
+e4.zz-fid.100.d_exact,-0.0395463419200558,-0.062341039357751,-0.0167516444823605,15.0,minus the same kernel's exact version,e4_shots_summary.csv,zz-fid 100 shots
+e4.zz-fid.100.d_rbf,-0.0460002220739028,-0.070697600861338,-0.0213028432864675,15.0,minus exact RBF,e4_shots_summary.csv,zz-fid 100 shots
+e4.zz-fid.100.min_eig,-1.360828281687742,,,,minimum eigenvalue of the raw noisy training Gram (fold mean),e4_shots_summary.csv,
+e4.zz-fid.100.clip,0.0765907403020547,,,,Frobenius fraction removed by clipping (fold mean),e4_shots_summary.csv,
+e4.zz-fid.100.d_1000,-0.0116889239020005,-0.0311317137086651,0.0077538659046639,15.0,"100 shots minus 1000 shots, same kernel",e4_shots_summary.csv,
+e4.heis-proj.100.auc,0.8590117970682193,,,15.0,absolute ROC-AUC,e4_shots_summary.csv,heis-proj 100 shots
+e4.heis-proj.100.d_exact,-0.0447703111506629,-0.0694009535910428,-0.0201396687102831,15.0,minus the same kernel's exact version,e4_shots_summary.csv,heis-proj 100 shots
+e4.heis-proj.100.d_rbf,-0.0489042379238197,-0.0716494126514373,-0.0261590631962021,15.0,minus exact RBF,e4_shots_summary.csv,heis-proj 100 shots
+e4.heis-proj.100.min_eig,0.0050763955580574,,,,minimum eigenvalue of the raw noisy training Gram (fold mean),e4_shots_summary.csv,
+e4.heis-proj.100.clip,0.0,,,,Frobenius fraction removed by clipping (fold mean),e4_shots_summary.csv,
+e4.heis-proj.100.d_1000,-0.0135566513362729,-0.0298157739995856,0.0027024713270396,15.0,"100 shots minus 1000 shots, same kernel",e4_shots_summary.csv,
+e4.zz-fid.1000.auc,0.873604736820137,,,15.0,absolute ROC-AUC,e4_shots_summary.csv,zz-fid 1000 shots
+e4.zz-fid.1000.d_exact,-0.0278574180180552,-0.0437374389701055,-0.0119773970660049,15.0,minus the same kernel's exact version,e4_shots_summary.csv,zz-fid 1000 shots
+e4.zz-fid.1000.d_rbf,-0.0343112981719022,-0.0505819881712779,-0.0180406081725265,15.0,minus exact RBF,e4_shots_summary.csv,zz-fid 1000 shots
+e4.zz-fid.1000.min_eig,-0.3936272675000323,,,,minimum eigenvalue of the raw noisy training Gram (fold mean),e4_shots_summary.csv,
+e4.zz-fid.1000.clip,0.0197209788255799,,,,Frobenius fraction removed by clipping (fold mean),e4_shots_summary.csv,
+e4.heis-proj.1000.auc,0.8725684484044922,,,15.0,absolute ROC-AUC,e4_shots_summary.csv,heis-proj 1000 shots
+e4.heis-proj.1000.d_exact,-0.0312136598143899,-0.0489725187246687,-0.0134548009041112,15.0,minus the same kernel's exact version,e4_shots_summary.csv,heis-proj 1000 shots
+e4.heis-proj.1000.d_rbf,-0.0353475865875467,-0.054859895527379,-0.0158352776477145,15.0,minus exact RBF,e4_shots_summary.csv,heis-proj 1000 shots
+e4.heis-proj.1000.min_eig,0.0005678201038148,,,,minimum eigenvalue of the raw noisy training Gram (fold mean),e4_shots_summary.csv,
+e4.heis-proj.1000.clip,0.0,,,,Frobenius fraction removed by clipping (fold mean),e4_shots_summary.csv,
+e4.heis-proj.133000.auc,0.9042909151916784,,,15.0,absolute ROC-AUC,e4_shots_summary.csv,heis-proj 133000 shots (equal total vs fidelity@1000)
+e4.heis-proj.133000.d_exact,0.0005088069727963,-0.0038188147090415,0.0048364286546342,15.0,minus the same kernel's exact version,e4_shots_summary.csv,heis-proj 133000 shots (equal total vs fidelity@1000)
+e4.heis-proj.133000.d_rbf,-0.0036251198003604,-0.0133468266864783,0.0060965870857574,15.0,minus exact RBF,e4_shots_summary.csv,heis-proj 133000 shots (equal total vs fidelity@1000)
+e4.heis-proj.133000.min_eig,2.6085584418363025e-08,,,,minimum eigenvalue of the raw noisy training Gram (fold mean),e4_shots_summary.csv,
+e4.heis-proj.133000.clip,0.0,,,,Frobenius fraction removed by clipping (fold mean),e4_shots_summary.csv,
+e4.eqtotal.fid7_vs_proj1000,-0.04058659929884621,-0.0658668039662481,-0.015306394631444332,15.0,fid7 minus proj1000 (equal total shots),e4_accounting.json,eq_total.fid7_minus_proj1000
+e4.eqtotal.fid1000_vs_proj133000,-0.03068617837154177,-0.047908064536927655,-0.013464292206155883,15.0,fid1000 minus proj133000 (equal total shots),e4_accounting.json,eq_total.fid1000_minus_proj133000
+e4.circuits.ratio_train,133.16666666666666,,,,fidelity circuits / projected circuits,e4_accounting.json,accounting.ratio_train
+e4.circuits.ratio_total,159.86666666666667,,,,fidelity circuits / projected circuits,e4_accounting.json,accounting.ratio_total
+e4.spec.k_exact_s,16.0,,,,"eigen-directions above the measured 1000-shot noise norm, exact-optimal s",e4_spectral_truncation_exact_s.csv,k_kept mean
+e4.spec.noise_exact_s,0.7021624303340398,,,,noise norm ‖K_noisy − K‖₂ at exact-optimal s,e4_spectral_truncation_exact_s.csv,
+e4.spec.k_s01,184.8,,,,eigen-directions above the noise norm at s = 0.1,e4_spectral_truncation.csv,
+e4.spec.noise_s01,0.4829921277314693,,,,noise norm at s = 0.1,e4_spectral_truncation.csv,
+e4.spec.exact_at_exact_s,0.9014621548381918,,,,AUC (15 folds),e4_spectral_truncation_exact_s.csv,auc_exact
+e4.spec.trunc_at_exact_s,0.859772605238918,,,,AUC (15 folds),e4_spectral_truncation_exact_s.csv,auc_trunc
+e4.spec.noisy_at_exact_s,0.8536221971781216,,,,AUC (15 folds),e4_spectral_truncation_exact_s.csv,auc_noisy_fixed_s
+e4.spec.exact_at_s01,0.8811141553066545,,,,AUC (15 folds),e4_spectral_truncation.csv,auc_exact_same_s
+e4.spec.trunc_at_s01,0.8791106945199214,,,,AUC (15 folds),e4_spectral_truncation.csv,auc_trunc_measured
+e4.spec.retreat_cost,0.02034799953153732,,,,exact AUC at exact-optimal s minus exact AUC at s = 0.1 (cost of the retreat),both spectral files,
+e4.spec.residual_noise,0.007509418486517538,,,,exact at s = 0.1 minus noisy tuned (residual noise),e4_spectral_truncation.csv,
+e4.trained.d_fixed,0.0003739230124892634,-0.015504222786681171,0.0162520688116597,5.0,"alignment-trained minus fixed zz-fid, seed 2026 (5 folds)",e4_trainable_summary.json,d_fixed
+e4.trained.align_before,0.00783073716254218,,,,align before,e4_trainable_summary.json,align_before
+e4.trained.align_after,0.037953177201462886,,,,align after,e4_trainable_summary.json,align_after
+e4.trained.offdiag_before,0.8192813283478009,,,,offdiag before,e4_trainable_summary.json,offdiag_before
+e4.trained.offdiag_after,0.6351622910339336,,,,offdiag after,e4_trainable_summary.json,offdiag_after
+e4.trained.cta_full_before,0.06555144738662791,,,,cta full before,e4_trainable_summary.json,cta_full_before
+e4.trained.cta_full_after,0.13521645883408417,,,,cta full after,e4_trainable_summary.json,cta_full_after
+e6.ari.rbf,0.0007520530118593,,,,"adjusted Rand index vs class label, training rows, mean of 15 folds",e6_summary.csv,rbf (tuned)
+e6.ari.heis-proj,-0.001242932333198,,,,"adjusted Rand index vs class label, training rows, mean of 15 folds",e6_summary.csv,heis-proj (tuned t)
+e6.ari.zz-fid,0.0027715320486912,,,,"adjusted Rand index vs class label, training rows, mean of 15 folds",e6_summary.csv,zz-fid (tuned s)
+e6.ari.zz-fid_s1,-0.0057135787839659,,,,"adjusted Rand index vs class label, training rows, mean of 15 folds",e6_summary.csv,zz-fid (s = 1)
+e6.ari.k-means,0.0005508504252987,,,,"adjusted Rand index vs class label, training rows, mean of 15 folds",e6_summary.csv,k-means (features)
+vqc.loss.mean_linear,0.5445810493370699,,,,final VQC training loss (seed 2026 folds),step09_vqc_loss_check.json,mean_linear
+vqc.loss.mean_none,0.4855919266416667,,,,final VQC training loss (seed 2026 folds),step09_vqc_loss_check.json,mean_none
+vqc.loss.constant_model_loss,0.6451,,,,final VQC training loss (seed 2026 folds),step09_vqc_loss_check.json,constant_model_loss
+alias.K_near,0.5018,,,,"mean ZZ kernel, n = 2, s = 1, nearest distance bin",step10_checks.json,aliasing_n2[0].mean_K[0]
+alias.K_trough,0.2509,,,,trough of the same curve,step10_checks.json,mean_K[3]
+alias.K_rise,0.3322,,,,maximum after the trough,step10_checks.json,mean_K max after trough
+width.linerr.n4,0.7254045663332858,,,,median relative linearisation error of the Pauli features at t = 0.1,e4_width_checks.csv,n==4 setting==t=0.1
+width.linerr.n10,0.7092519664960886,,,,median relative linearisation error of the Pauli features at t = 0.1,e4_width_checks.csv,n==10 setting==t=0.1
+e3.rbf_widest_folds.n4,9.0,,,,folds where RBF chose its smallest γ (n = 10 units),e3_folds.csv,rbf n=4
+e3.heis_t_edge_folds.n4,15.0,,,,folds where heis-proj chose its bottom t,e3_folds.csv,heis-proj n=4
+e3.rbf_widest_folds.n6,4.0,,,,folds where RBF chose its smallest γ (n = 10 units),e3_folds.csv,rbf n=6
+e3.heis_t_edge_folds.n6,15.0,,,,folds where heis-proj chose its bottom t,e3_folds.csv,heis-proj n=6
+e3.rbf_widest_folds.n8,1.0,,,,folds where RBF chose its smallest γ (n = 10 units),e3_folds.csv,rbf n=8
+e3.heis_t_edge_folds.n8,13.0,,,,folds where heis-proj chose its bottom t,e3_folds.csv,heis-proj n=8
+s11.heis-proj_vs_rbf,-0.0010396681535081997,-0.02521349855252066,0.02313416224550426,5.0,seed 2029 (5 folds): heis-proj vs RBF (E1),s11_folds.csv,heis-proj minus rbf
+s11.rbf_vs_logreg,0.03266946771560111,0.0044913415018010515,0.06084759392940116,5.0,seed 2029 (5 folds): RBF vs LogReg (E1),s11_folds.csv,rbf minus logreg
+s11.vqc_vs_heis-proj,-0.1116921229008849,-0.17710219957493117,-0.04628204622683861,5.0,seed 2029 (5 folds): VQC vs heis-proj (E1),s11_folds.csv,vqc minus heis-proj
+s11.zz-fid_vs_rbf,-0.0016278835668148695,-0.018063844829224015,0.014808077695594276,5.0,seed 2029 (5 folds): zz-fid vs RBF (E2),s11_folds.csv,zz-fid minus rbf
+s11.z-only_vs_zz-fid,0.007203128324270081,0.0006622028319867822,0.01374405381655338,5.0,seed 2029 (5 folds): z-only vs zz-fid (E2),s11_folds.csv,z-only minus zz-fid
+s11.angle-fid_vs_zz-fid,0.00024460305708231547,-0.010674645195259326,0.011163851309423958,5.0,seed 2029 (5 folds): angle-fid vs zz-fid (E2),s11_folds.csv,angle-fid minus zz-fid
+s11.prod-proj_vs_heis-proj,0.004983199785058412,-0.010525899241319945,0.02049229881143677,5.0,seed 2029 (5 folds): prod-proj vs heis-proj (E2),s11_folds.csv,prod-proj minus heis-proj
+s11.heis-fid_vs_heis-proj,0.0025301422772382675,-0.00962440011569349,0.014684684670170025,5.0,seed 2029 (5 folds): heis-fid vs heis-proj (E2),s11_folds.csv,heis-fid minus heis-proj
+s11.zz-fid-s1_vs_zz-fid,-0.1767946541786568,-0.2287089997357153,-0.12488030862159834,5.0,seed 2029 (5 folds): zz-fid s=1 vs zz-fid (E2),s11_folds.csv,zz-fid-s1 minus zz-fid
+s11.amplitude-fid_vs_amplitude-twin_(poly-2),0.0,0.0,0.0,5.0,seed 2029 (5 folds): amplitude vs poly-2 twin (E2),s11_folds.csv,amplitude-fid minus amplitude-twin (poly-2)
+s11.zz-fisher-rbf_(classical)_vs_zz-fid,-0.0004211420839366653,-0.004623511891140065,0.0037812277232667346,5.0,seed 2029 (5 folds): Fisher control vs zz-fid,s11_folds.csv,zz-fisher-rbf (classical) minus zz-fid
+s11.heis-lin_matched_t=0.05_Cx_vs_heis-proj_t=0.05_Cx,-0.0028349897696064554,-0.013568248703544662,0.007898269164331752,5.0,"seed 2029 (5 folds): A·x control vs heis-proj, t = 0.05",s11_folds.csv,heis-lin matched t=0.05 Cx minus heis-proj t=0.05 Cx
+s11.zz-fid_s=1_n=2_vs_rbf_n=2,-0.13144741285929468,-0.17903152954132132,-0.08386329617726804,5.0,"seed 2029 (5 folds): zz-fid s=1 vs RBF, n = 2 (E3)",s11_folds.csv,zz-fid s=1 n=2 minus rbf n=2
+s11.zz-fid_n=2_vs_rbf_n=2,0.0007298726276489642,-0.00783165934425441,0.009291404599552336,5.0,"seed 2029 (5 folds): zz-fid vs RBF, n = 2 (E3)",s11_folds.csv,zz-fid n=2 minus rbf n=2
+s11.zz-fid_s=1_n=6_vs_rbf_n=6,-0.16019667642900298,-0.2051268108500452,-0.11526654200796077,5.0,"seed 2029 (5 folds): zz-fid s=1 vs RBF, n = 6 (E3)",s11_folds.csv,zz-fid s=1 n=6 minus rbf n=6
+s11.zz-fid_n=6_vs_rbf_n=6,-0.0064239601531336675,-0.018139360161617556,0.005291439855350222,5.0,"seed 2029 (5 folds): zz-fid vs RBF, n = 6 (E3)",s11_folds.csv,zz-fid n=6 minus rbf n=6
+s11.zz-fid_shots1000_vs_zz-fid,-0.03591724018873037,-0.05512255452063404,-0.0167119258568267,5.0,seed 2029 (5 folds): zz-fid 1000 shots vs exact (E4),s11_folds.csv,zz-fid shots1000 minus zz-fid
+s11.heis-proj_shots1000_vs_heis-proj,-0.027671504068450602,-0.05226810867736561,-0.003074899459535596,5.0,seed 2029 (5 folds): heis-proj 1000 shots vs exact (E4),s11_folds.csv,heis-proj shots1000 minus heis-proj
+s11.zz-fid_shots100_grid2_vs_zz-fid,-0.04452026079905269,-0.07526917013231738,-0.013771351465788,5.0,seed 2029 (5 folds): zz-fid 100 shots vs exact (E4),s11_folds.csv,zz-fid shots100 grid2 minus zz-fid
+s11.heis-proj_shots100_grid2_vs_heis-proj,-0.05744595397964129,-0.08825614945298632,-0.026635758506296264,5.0,seed 2029 (5 folds): heis-proj 100 shots vs exact (E4),s11_folds.csv,heis-proj shots100 grid2 minus heis-proj

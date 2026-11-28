@@ -1,0 +1,31 @@
+**Verdict: 0 BLOCKERs, 12 MINORs.** The run commands work, the rules are met, and every number in Tables 1-6, the abstract and Section 4 matches results/ and FINDINGS.md.
+
+**Runs (fresh copy /tmp/gateD/repo, 2-core Xeon 2.10 GHz):**
+- `nbconvert --execute` (RECOMPUTE off): rc=0, **4.3 s**, no error cells. It prints "manifest OK: 90 result files".
+- `make_manifest.py --check`: "manifest OK", before and after the headline run.
+- `pytest -q`: **56 passed in 128.6 s**.
+- `QH_RECOMPUTE=headline`: rc=0, **227 s** wall time. It prints "recomputed 30 fits in 215 s; max |AUC new - frozen| = 1.11e-16" and heis-proj minus RBF −0.0041 [−0.0147, +0.0064].
+- `check_report_numbers.py`: "untraced: none".
+
+**Number check:** I checked every value in Tables 1-6 (means, sds, pAUC, balanced accuracy, Δ and CIs, p-values, off-diagonal values, depth, 2q gates, shots, scales, scoreboard) and every number in the abstract and Section 4 text by hand. My sources were e1_summary.csv, e1_paired.json, e2_summary.csv, e3_summary.csv, e3_concentration.csv, e4_shots_summary.csv, e4_accounting.json, e4_trainable_summary.json, findings_numbers.csv, s11_stability.csv, the FINDINGS.md §4 verdict column (my recount: 36/21/13/4, 9 marked lenient, so 45/21/4/4) and DATASET_SELECTION.md (93/81/70, t = −5.31). I found no mismatch. The number checks below cover wording and scope only.
+
+**Rule check:** 4 pages (letter). Question, dataset, approach, results, discussion/limitations, AI use and contributions are all present. The dataset is cited (UCI 159 [1], PMLB [2]). AI use is stated. The qubit count is ≤10 (asserted in code and tested). Python 3.11 is in the README, .python-version and environment.yml. Run All takes far less than 15 min.
+
+| ID | Severity | Location | Finding | Evidence |
+|---|---|---|---|---|
+| M1 | MINOR | report.pdf Table 1 (E2 row) and §4.2; FINDINGS.md summary; slides Q7 | The claim that changing the encoding moved AUC by at most 0.01 is too broad. The amplitude encoding in Table 3 is 0.026 below zz-fid and 0.033 below RBF. The claim only holds for the 10-qubit angle and ZZ variants. | Table 1: "No. All within 0.01". §4.2: "no change of entanglement, encoding or kernel type moved AUC by more than 0.01". Table 3: "Amplitude, fidelity (4 qubits) 0.8754 −0.0326". |
+| M2 | MINOR | report.pdf references | References [7] Hubregtsen, [10] Team Durchmusterung and [11] Tools are listed but never cited in the text. [7] belongs at the kernel-target-alignment sentence in §4.4. | report.tex `\cite` keys: bock2004, bowles2024, havlicek2019, huang2021, nadeau2003, pmlb, schuld2017, yu2026 only. |
+| M3 | MINOR | report.pdf | There is no heading called "lessons" or "what we learned". The lessons sit under §5 Discussion ("Why quantum did not win", "Limitations"). The report also has no explicit code-credit sentence: credits are in the README, and the report gives method citations plus [11] Tools. | pdftotext section headings: 1 Introduction … 5 Discussion, 6 AI use and contributions. |
+| M4 | MINOR | report.pdf title block | The repository is named but no URL or locator is given. | "code, data and logs: repository README" |
+| M5 | MINOR | requirements.txt | Python is pinned only by a comment. The real pins are `.python-version` (3.11) and `environment.yml` (python=3.11). TR 3.1 asks for the exact version in the README, but the README says only "3.11". | requirements.txt line 1: "# Python 3.11 (see .python-version)". |
+| M6 | MINOR | README.md lines 6 and 23; main.ipynb cell 0 | Runtime claims disagree with each other. One says "about a minute" / "about 1 min" / "about 1 minute"; the tier table says "about 5 s". Measured: 4.3 s here, 8.7 s on the laptop (per README). | README: "runs in about a minute"; tier table: "`off` … about 5 s". |
+| M7 | MINOR | README.md "Measured on" | Placeholders are left in the text. No laptop log file exists in results/ (setup_env.bat would write results/compat_check_laptop.txt, which is absent); the only record is DECISIONS.md line 115. | "CPU model and core count to be added"; "max \|AUC difference\| vs frozen not recorded from this run". |
+| M8 | MINOR | README repo map | `starter/` holds only a placeholder README, not the "course notebooks" the map describes. | starter/README.md: "Reviewer: copy the QML MOOC starter notebooks (00 to 14) here." |
+| M9 | MINOR | main.ipynb cell 3 (headline tier) | Under `headline` the manifest check is skipped with a misleading reason. The README says headline writes only scratch `results/nb_headline_*` files, and the manifest still passes after the run. | "RECOMPUTE != off: manifest check skipped (results will be rewritten; see section 10)" |
+| M10 | MINOR | README RECOMPUTE table; TR-P1 | The `all` tier takes about 4.8 h, against the TR-P1 MUST of "total recompute ≤ 60 min". This is the team's own technical requirement, not a competition rule. It is disclosed and mitigated by the headline tier (DECISIONS 14:22 and 17:52, REVIEWER_NOTES Step 9 Q5). DECISIONS line 104 still says "≈ 3.5 h". | README: "`all` … about 4.8 h; not for judging". |
+| M11 | MINOR | slides/SCRIPT_AND_QA.md "Why quantum did not win" | "match the quantum ones fold by fold, within a thousandth" is overstated. Only the mean differences are within 0.001. Per-fold, the largest gap is 0.015 for the Fisher control and 0.010 for the A·x control at t = 0.05. At the headline t = 0.1 the mean gap is +0.0086. | My computation from e2t_folds.csv and e2_folds.csv: Fisher control mean 0.0006, max per-fold 0.0155; A·x control (Cx) mean −0.0007, max per-fold 0.0104. |
+| M12 | MINOR | slides/SCRIPT_AND_QA.md "Fair comparison" | "I wrote 74 predictions before seeing results" conflicts with FINDINGS.md §4 and the report's Table 6 caption, which say 46 of the 74 were written mid-study. | FINDINGS §4: "The remaining 46 (D-series, reviewer and revision rows) were written mid-study". |
+
+**Other slide numbers:** these all match FINDINGS.md and results/: −0.004, [−0.015, +0.006], 0.908/0.904, 0.12, 133×, −0.17, −0.03, 0.012, 93/81/70, t = −5.31, −0.0007, 0.30/0.0018, +0.081, −0.012/+0.003, 0 of 20.
+
+**Hygiene (not counted):** a `.pytest_cache/` folder is included in the delivered repo, although .gitignore lists it.

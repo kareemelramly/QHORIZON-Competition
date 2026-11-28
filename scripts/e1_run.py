@@ -1,5 +1,5 @@
 """Step 7: E1 headline comparison on the experiment sample (15 paired outer folds).
-    python scripts/e1_run.py [--recompute]
+    python scripts/e1_run.py [--recompute] [--first-grids]
 Runs one job at a time (2 cores; concurrent jobs distort timing). Order: classical rows, heis-proj, VQC.
 """
 import os, sys, time, json
@@ -11,6 +11,8 @@ from qhorizon import quantum_kernels as Q
 
 recompute = "--recompute" in sys.argv
 ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None   # e.g. --only heis-proj (rerun after an edge-rule shift)
+FIRST = "--first-grids" in sys.argv   # refit the heis-proj grids that fired the edge rule (archive files *_grid1, *_grid2)
+if FIRST: ONLY = "first-grids"
 X, y = data.load_experiment()
 print(f"experiment sample N={len(y)}, gamma rate {y.mean():.3f}", flush=True)
 
@@ -35,6 +37,15 @@ def extra(m, Ztr, Zte):
                     min_eig_train=float(m.min_eig_train_))
     return dict(g_gen=g["g_gen"], g_tra=g["g_tra"], g_lambda=g["lam"], sqrt_N=g["sqrt_N"],
                 min_eig_train=float(m.min_eig_train_))
+if FIRST:
+    from first_grid_archive import archive
+    for tag, name, over in (("e1_heis_proj_grid1", "heis-proj (grid 1: t 0.2-4)", dict(scale_grid=(0.2, 0.5, 1, 2, 4), C_grid=Q.C_GRID)),
+                            ("e1_heis_proj_grid2", "heis-proj (grid 2: t 0.1-2, C 0.1-1000)", dict(C_grid=Q.C_GRID))):
+        state["i"] = 0; t0 = time.perf_counter()
+        df = evaluate.run_experiment(tag, name, Q.factory("heis-proj", **over), X, y, recompute=recompute, extra=extra)
+        archive(tag, "e1")
+        print(f"{name} AUC {df.roc_auc.mean():.4f} | sel {df.best_params.value_counts().head(2).to_dict()} | {time.perf_counter()-t0:.0f}s", flush=True)
+    sys.exit(0)
 t0 = time.perf_counter()
 if ONLY in (None, "heis-proj"):
   df = evaluate.run_experiment("e1", "heis-proj", Q.factory("heis-proj"), X, y, recompute=recompute, extra=extra)

@@ -1,0 +1,13 @@
+heis-lin matched t=0.1       AUC 0.9123 ± 0.0217 | sel {'{"C": 1000}': 15} | 175s
+heis-lin matched t=0.05      AUC 0.9111 ± 0.0200 | sel {'{"C": 10000}': 15} | 165s
+heis-lin matched t=0.03      AUC 0.8969 ± 0.0207 | sel {'{"C": 10000}': 15} | 162s
+heis-lin matched t=0.01      AUC 0.8734 ± 0.0251 | sel {'{"C": 10000}': 15} | 158s
+heis-proj t=0.05 Cx          AUC 0.9112 ± 0.0206 | sel {'{"scale": 0.05, "C": 10000.0}': 15} | 396s
+heis-lin matched t=0.05 Cx   AUC 0.9105 ± 0.0199 | sel {'{"C": 10000.0}': 13, '{"C": 100000.0}': 2} | 566s
+heis-proj t=0.03 Cx          AUC 0.9096 ± 0.0222 | sel {'{"scale": 0.03, "C": 100000.0}': 14, '{"scale": 0.03, "C": 10000.0}': 1} | 200s
+heis-lin matched t=0.03 Cx   AUC 0.9112 ± 0.0198 | sel {'{"C": 100000.0}': 14, '{"C": 1000000.0}': 1} | 305s
+heis-proj t=0.01 Cx          AUC 0.9054 ± 0.0197 | sel {'{"scale": 0.01, "C": 1000000.0}': 15} | 64s
+heis-lin matched t=0.01 Cx   AUC 0.8987 ± 0.0208 | sel {'{"C": 1000000.0}': 15} | 168s
+heis-fid t=0.05              AUC 0.9074 ± 0.0205 | sel {'{"scale": 0.05, "C": 1000}': 15} | 50s
+heis-fid t=0.03              AUC 0.8966 ± 0.0197 | sel {'{"scale": 0.03, "C": 1000}': 15} | 49s
+DONE

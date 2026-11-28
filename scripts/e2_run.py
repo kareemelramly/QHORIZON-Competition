@@ -1,5 +1,5 @@
 """Step 8: E2 ablations + the t-sweep / linear-control diagnostic (Step 7 review) on the E1 folds.
-    python scripts/e2_run.py [--recompute] [--only name1,name2]
+    python scripts/e2_run.py [--recompute] [--only name1,name2] [--first-grids]
 One job at a time. Writes results/e2_*, e2g_*, e2t_* (folds/scores/env)."""
 import os, sys, time, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -44,6 +44,11 @@ def run(exp, name, fac, seeds=evaluate.OUTER_SEEDS, XX=None):
     df = evaluate.run_experiment(exp, name, fac, X if XX is None else XX, y, recompute=recompute, seeds=seeds, extra=make_extra(seeds))
     print(f"{exp}/{name:22s} AUC {df.roc_auc.mean():.4f} ± {df.roc_auc.std():.4f} | sel {df.best_params.value_counts().head(2).to_dict()} | {time.perf_counter()-t0:.0f}s", flush=True)
 
+if "--first-grids" in sys.argv:   # the first grids that fired the edge rule at Step 8 (archive files e2_<arm>_grid1_*)
+    from first_grid_archive import archive
+    for arm, over in (("angle-fid", dict(scale_grid=Q.S_ANGLE)), ("prod-proj", dict(scale_grid=Q.S_ANGLE)), ("zz-ring", dict(C_grid=Q.C_GRID))):
+        run(f"e2_{arm}_grid1", f"{arm} (grid 1)", Q.factory(arm, **over)); archive(f"e2_{arm}_grid1", "e2")
+    sys.exit(0)
 # --- diagnostic first (Step 7 review): fixed t, C tuned on heis-proj's grid; and the linear control
 HC = Q.SPECS["heis-proj"]["C_grid"]
 for t in (0.1, 0.05, 0.03, 0.01):

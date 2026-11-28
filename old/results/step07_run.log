@@ -1,0 +1,6 @@
+experiment sample N=1000, gamma rate 0.653
+rbf     AUC 0.9079 ± 0.0203 | 0s
+logreg  AUC 0.8749 ± 0.0266 | 0s
+knn     AUC 0.8676 ± 0.0260 | 0s
+heis-proj AUC 0.8805 ± 0.0264 | g_gen median 213.13 | 636s
+vqc AUC 0.7827 ± 0.0248 | 723s

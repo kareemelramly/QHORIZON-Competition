@@ -42,18 +42,23 @@ jupyter nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=qhor
 (cmd: `set QH_RECOMPUTE=headline` instead of the first line.) This refits the tuned RBF SVM and the 10-qubit quantum kernel on all 15 folds. Section 10 of `notebooks/headline_check.ipynb` then compares every fold with the saved result. Expected: a maximum difference of about 1e-16, and heis-proj minus RBF = −0.0041 [−0.0147, +0.0064].
 
 ## 5. Every step, one command each
-Run on their own, the fitting scripts (`*_run.py` and `stability_seed2029.py`) refit their models from scratch, about 5 hours for all of them on 2 CPU cores. To rebuild everything from the saved fits in about 20 minutes, use `run_all.py` (section 6).
+Run on their own, the fitting scripts (`*_run.py` and `stability_seed2029.py`) refit their models from scratch, about 6 hours for all of them on 2 CPU cores. To rebuild everything from the saved fits in about 20 minutes, use `run_all.py` (section 6).
 ```
+# Circuit diagram of the 10-qubit quantum model
+python scripts/draw_circuit.py
+
 # Choices made on separate development rows, before the experiments
 python scripts/select_dataset_probe.py
 python scripts/select_headline_model.py
 
 # E1: quantum vs classical, 15 paired folds
 python scripts/e1_run.py
+python scripts/e1_run.py --first-grids     # the first tuning grids that triggered the grid-edge rule
 python scripts/e1_analyze.py
 
 # E2: ablations (entanglement, encoding, kernel type) and classical controls
 python scripts/e2_run.py
+python scripts/e2_run.py --first-grids
 python scripts/e2_controls_extra.py
 python scripts/e2_rotation_control.py
 python scripts/e2_rotation_control.py --cshift
@@ -61,6 +66,7 @@ python scripts/e2_analyze.py
 
 # E3: width sweep from 2 to 10 qubits
 python scripts/e3_run.py
+python scripts/e3_run.py --first-grids
 python scripts/e3_side_checks.py
 python scripts/e3_analyze.py
 
@@ -84,14 +90,16 @@ python scripts/make_manifest.py
 ```
 
 ## 6. Run everything at once
+Short run, about 20 minutes:
 ```
 python run_all.py
 ```
 This runs every command in section 5 in order, times each step and finishes with the checksum check. It reuses the saved model fits, rebuilds every table, figure and reported number from them, and reruns the diagnostic steps. This takes about 20 minutes on 2 CPU cores, most of it in the two development-row selection steps and the E4 and E6 diagnostics. At the end it compares every result file with the version shipped in `results/`. Expected: every result is reproduced; the only differences are run-time columns and timing logs. It then rewrites the checksums so the notebook check still passes.
+Long run from scratch, about 6 hours on 2 CPU cores:
 ```
-python run_all.py --recompute
+python run_all.py --from-scratch
 ```
-This refits every model from scratch, which takes about 5 hours on 2 CPU cores. Tuning grids that were replaced under the grid-edge rule are kept as saved records (files with `grid1` in the name) and are not refitted.
+This recomputes everything without reading any saved output. It first moves the shipped `results/` folder to `results_saved/` and starts from an empty `results/`. Every step in section 5 then runs in order: the dataset choice, the headline-model choice, the 1,000-row experiment sample, every model fit, the first tuning grids that triggered the grid-edge rule, every diagnostic, table and figure, and the circuit diagram. Only after the last step does it open `results_saved/`, to compare each new file with the shipped one (values must agree within 1e-6; run times and machine details are ignored). If everything matches, it rewrites the checksums so the notebook runs on the new results. `results_saved/` is kept; delete it when you no longer need it. The run stops if `results_saved/` already exists from an earlier run.
 
 ## What is where
 - `qhorizon/`: the code (data, preprocessing, quantum kernels, VQC, classical models, evaluation, statistics).
@@ -99,7 +107,8 @@ This refits every model from scratch, which takes about 5 hours on 2 CPU cores. 
 - `scripts/`: one script per step (section 5). `run_all.py` runs them all.
 - `tests/`: the code checks (section 3).
 - `data/raw/`: MAGIC and the two other shortlisted datasets.
-- `results/`, `figures/`: saved outputs.
+- `results/`, `figures/`: saved outputs. Both are rebuilt by `python run_all.py --from-scratch`.
+- `docs/`: the project record. `FINDINGS.md` (every reported number with its source and the prediction scoreboard), `PREDICTIONS.md` (the 74 predictions, each written before its result, with revisions dated), `DECISIONS.md` (every design decision and reviewer comment, with the evidence for accepting or declining it), `DATASET_SELECTION.md` (the screening of 7 datasets and the selection score) and `PROJECT_BRIEF.md` (the competition brief). They were copied from the development repository, so a few script and test names inside them refer to that repository; the commands in section 5 are the ones to run here.
 
 ## Data, credits and AI use
 - **Data:** MAGIC Gamma Telescope (UCI 159; Bock et al. 2004), obtained through PMLB (Romano et al. 2021) at commit `7c1f4bdc`, SHA-256 checked on load.

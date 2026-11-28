@@ -1,0 +1,15 @@
+{
+  "table": {
+    "heis-proj": {
+      "none": 0.8639,
+      "quantile": 0.8735
+    },
+    "rbf": {
+      "none": 0.8626,
+      "quantile": 0.874
+    }
+  },
+  "mean_gain": 0.0105,
+  "rule": "adopt quantile if mean gain > 0.003",
+  "decision": "quantile"
+}

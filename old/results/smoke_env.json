@@ -1,0 +1,20 @@
+{
+  "python": "3.11.15",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "outer_seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "inner_seed": 5151,
+  "sample_seed": 2026,
+  "data_sha256": "c823ea26d676538f9194d41f290798ff2f3fe59255c340418fd9439d8fc9c07f",
+  "versions": {
+    "pennylane": "0.45.1",
+    "pennylane_lightning": "0.45.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.5"
+  }
+}

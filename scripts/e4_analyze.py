@@ -52,19 +52,18 @@ acc["shots_per_circuit_fid_equal_to_proj1000"] = acc["proj_total_shots_at_1000_t
 acc["shots_per_circuit_proj_equal_to_fid1000"] = acc["fid_total_shots_at_1000_train"] / acc["proj_train_circuits"]
 print(json.dumps(acc, indent=1))
 # figure: AUC vs shots (left) and vs total training shots (right)
-fig, ax = plt.subplots(1, 2, figsize=(9.2, 3.6)); col = {"zz-fid": "#1A365D", "heis-proj": "#2B6CB0"}; mk = {"zz-fid": "o", "heis-proj": "s"}
+plt.rcParams.update({"font.size": 13}); fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.5)); col = {"zz-fid": "#1A365D", "heis-proj": "#2B6CB0"}; mk = {"zz-fid": "o", "heis-proj": "s"}
 for kern in col:
     d = T[(T.kernel == kern) & T.shots.notna()].sort_values("shots"); ex = T[(T.kernel == kern) & T.shots.isna()].auc.iloc[0]
     for a_i, tot in ((0, False), (1, True)):
         cnt = (N * (N - 1) // 2 if kern == "zz-fid" else 3 * N); x = d.shots * cnt if tot else d.shots
-        ax[a_i].errorbar(x, d.auc, yerr=d.sd / np.sqrt(15), marker=mk[kern], color=col[kern], label=kern, capsize=2, ms=5)
+        ax[a_i].errorbar(x, d.auc, yerr=d.sd / np.sqrt(15), marker=mk[kern], color=col[kern], label=kern, capsize=2, ms=6)
         ax[a_i].axhline(ex, color=col[kern], ls=":", lw=1)
 for a_i in (0, 1):
     ax[a_i].axhline(RBF.roc_auc.mean(), color="#718096", ls="--", lw=1, label="RBF"); ax[a_i].set_xscale("log"); ax[a_i].set_ylabel("ROC-AUC (15 folds)")
-ax[0].set_xlabel("shots per circuit"); ax[1].set_xlabel("total shots for the training Gram"); ax[0].legend(fontsize=8)
-ax[0].set_title("AUC vs shots per circuit", fontsize=9); ax[1].set_title("AUC vs total training shots (N = 800)", fontsize=9)
-fig.text(0.5, -0.02, "dotted: exact (infinite-shot) AUC of each kernel; error bars ±1 s.e. over folds (not independent)", ha="center", fontsize=7)
-fig.tight_layout(); fig.savefig("figures/e4_shots.png", dpi=150, bbox_inches="tight"); plt.close(fig)
+ax[0].set_xlabel("shots per circuit"); ax[1].set_xlabel("total training shots"); ax[0].legend(fontsize=12)
+ax[0].set_title("per circuit", fontsize=13); ax[1].set_title("total, N = 800 training rows", fontsize=13)
+fig.tight_layout(); fig.savefig("figures/e4_shots.png", dpi=150, bbox_inches="tight"); plt.close(fig); plt.rcParams.update({"font.size": 10})
 # trainable kernel
 tr = rows(E4T, "zz-trained (alignment)"); fx = ZZ.loc[tr.index]; ref = rows(E1, "rbf").loc[tr.index]
 p = paired(tr, fx); q = paired(tr, ref)

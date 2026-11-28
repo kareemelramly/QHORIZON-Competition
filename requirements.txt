@@ -1,5 +1,5 @@
 # Python 3.11 (see .python-version); same pins also verified on 3.13. Versions verified in Step 0 (round 2).
-# Excluded by design (PROJECT_BRIEF Section 10.1, Technical Requirements 3.1): qiskit, qiskit-aqua, dwave-*
+# Excluded by design (docs/PROJECT_BRIEF.md Section 10.1, Technical Requirements 3.1): qiskit, qiskit-aqua, dwave-*
 pennylane==0.45.1
 pennylane-lightning==0.45.0
 numpy==2.4.6
