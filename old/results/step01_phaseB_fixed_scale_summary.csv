@@ -1,7 +1,0 @@
-dataset,model,auc,best_classical,auc_best_classical,gap,t_corrected,p_corrected,passes
-magic,angle_s1,0.864,rbf,0.863,0.002,0.33,0.7433,False
-magic,zz_s1,0.756,rbf,0.863,-0.107,-5.31,0.0001,True
-saheart,angle_s1,0.734,logreg,0.776,-0.042,-2.6,0.0211,True
-saheart,zz_s1,0.655,logreg,0.776,-0.122,-3.36,0.0046,True
-phoneme,angle_s1,0.876,rbf,0.883,-0.008,-0.84,0.4159,False
-phoneme,zz_s1,0.824,rbf,0.883,-0.059,-3.69,0.0024,True

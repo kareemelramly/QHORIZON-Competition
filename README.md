@@ -48,6 +48,8 @@ Run on their own, the fitting scripts (`*_run.py` and `stability_seed2029.py`) r
 python scripts/draw_circuit.py
 
 # Choices made on separate development rows, before the experiments
+# (an earlier screen of seven public datasets produced this shortlist of three; it is described in
+#  docs/DATASET_SELECTION.md, but its code and the other four datasets are not included)
 python scripts/select_dataset_probe.py
 python scripts/select_headline_model.py
 

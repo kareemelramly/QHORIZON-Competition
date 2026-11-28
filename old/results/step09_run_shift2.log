@@ -1,5 +1,0 @@
-[cache] e3/heis-proj n=6: stored rows do not match the current settings or code; recomputing
-heis-proj n=6              AUC 0.9005 ± 0.0147 | sel {'{"scale": 0.06455, "C": 10000}': 14, '{"scale": 0.06455, "C": 1000}': 1} | edges {'["scale=0.06455"]': 15} | 286s
-[cache] e3/heis-proj n=8: stored rows do not match the current settings or code; recomputing
-heis-proj n=8              AUC 0.9049 ± 0.0188 | sel {'{"scale": 0.055902, "C": 10000}': 12, '{"scale": 0.223607, "C": 10}': 1} | edges {'["scale=0.055902"]': 13, '["C=10"]': 1} | 232s
-DONE

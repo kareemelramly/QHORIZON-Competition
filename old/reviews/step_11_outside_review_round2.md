@@ -1,2 +1,0 @@
-(Step 11 Gate C review, repeat, received Fri 27 Nov 23:35; pasted by the team member. Verbatim text is in the chat; summary of items kept here.)
-Q1 [FIX] controls sentence; keep "than compute-uncompute fidelity" with 133x. Q2 four explanations. Q3 [FIX] strict scoring rule; [FIX] blind/seen split. Q4 say z-only direction with caveats; [FIX] seed 2029 is a re-partition, list missing replication in §6. Q5 PASS with the five changes.
