@@ -4,7 +4,7 @@ Kareem Abdellatif, The American University in Cairo. This project compares quant
 
 **Result:** the best quantum model (a Heisenberg-encoded projected kernel) ties a tuned RBF SVM: ΔROC-AUC = −0.0041, 90% CI [−0.0147, +0.0064], over 15 paired folds. The report explains why.
 
-All commands run from this folder, in an Anaconda Prompt (Windows) or a terminal. **Python 3.11 is required.**
+All commands run from this folder, in an Anaconda Prompt or PowerShell (Windows) or a terminal (macOS/Linux). **Python 3.11 is required.**
 
 ## 1. Set up (once, about 5 minutes)
 ```
@@ -20,6 +20,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m ipykernel install --user --name qhorizon --display-name "Python 3.11 (qhorizon)"
 ```
+On macOS/Linux, activate with `source .venv/bin/activate` instead.
 
 ## 2. See all results (under 10 seconds)
 ```
@@ -39,7 +40,7 @@ PowerShell:
 $env:QH_RECOMPUTE = "headline"
 jupyter nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=qhorizon --output headline_check.ipynb notebooks/main.ipynb
 ```
-(cmd: `set QH_RECOMPUTE=headline` instead of the first line.) This refits the tuned RBF SVM and the 10-qubit quantum kernel on all 15 folds. Section 10 of `notebooks/headline_check.ipynb` then compares every fold with the saved result. Expected: a maximum difference of about 1e-16, and heis-proj minus RBF = −0.0041 [−0.0147, +0.0064].
+(cmd: `set QH_RECOMPUTE=headline` instead of the first line. macOS/Linux: `export QH_RECOMPUTE=headline`.) This refits the tuned RBF SVM and the 10-qubit quantum kernel on all 15 folds. Section 10 of `notebooks/headline_check.ipynb` then compares every fold with the saved result. Expected: a maximum difference of about 1e-16, and heis-proj minus RBF = −0.0041 [−0.0147, +0.0064].
 
 ## 5. Every step, one command each
 Run on their own, the fitting scripts (`*_run.py` and `stability_seed2029.py`) refit their models from scratch, about 6 hours for all of them on 2 CPU cores. To rebuild everything from the saved fits in about 20 minutes, use `run_all.py` (section 6).
