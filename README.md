@@ -55,6 +55,7 @@ python scripts/select_headline_model.py
 python scripts/e1_run.py
 python scripts/e1_run.py --first-grids     # the first tuning grids that triggered the grid-edge rule
 python scripts/e1_analyze.py
+python scripts/e1_grid_edge_check.py     # post-hoc: heis-proj tuned over a wider t and C grid (about 10 min)
 
 # E2: ablations (entanglement, encoding, kernel type) and classical controls
 python scripts/e2_run.py

@@ -28,6 +28,7 @@ STEPS = [
     ("E1: fit all models on 15 paired folds", ["scripts/e1_run.py"] + R),
     ("E1: first heis-proj grids (edge rule)", ["scripts/e1_run.py"] + FG + R),
     ("E1: tables and figures", ["scripts/e1_analyze.py"]),
+    ("E1: post-hoc check, wider t and C grids", ["scripts/e1_grid_edge_check.py"] + R),
     ("E2: ablations and classical controls", ["scripts/e2_run.py"] + R),
     ("E2: first grids (edge rule)", ["scripts/e2_run.py"] + FG + R),
     ("E2: extra controls", ["scripts/e2_controls_extra.py"]),
